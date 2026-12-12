@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/camera/camera_service.dart';
+import '../../core/gallery/plugin_gallery_saver.dart';
 import '../../core/prefs/app_prefs.dart';
 import '../../core/strip/strip_composer.dart';
+import '../result/result_screen.dart';
 import 'capture_controller.dart';
 
 /// The viewfinder, the self timer and the four-shot session.
@@ -22,8 +24,8 @@ class CameraScreen extends StatefulWidget {
   final StripComposer composer;
   final AppPrefs prefs;
 
-  /// Called with the composed strip. When null the screen opens a placeholder
-  /// route instead.
+  /// Called with the composed strip. When null the screen opens the result
+  /// screen instead.
   final ValueChanged<StripDraft>? onStripReady;
 
   @override
@@ -114,8 +116,11 @@ class _CameraScreenState extends State<CameraScreen>
     } else {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => const Scaffold(
-            body: Center(child: Text('Strip ready')),
+          builder: (_) => ResultScreen(
+            draft: draft,
+            composer: widget.composer,
+            saver: const PluginGallerySaver(),
+            prefs: widget.prefs,
           ),
         ),
       );
