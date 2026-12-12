@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Klippy</title><rect width="256" height="256" rx="57.6" fill="#E4572E"/><g transform="translate(24.32 24.32) scale(0.81)" fill="#ffffff">
+  
+  <!-- Small-size cut: fewer, bolder features so it holds at 16-24 px. -->
+  <path fill-rule="evenodd" d="M62 30 H194 A32 32 0 0 1 226 62 V194 A32 32 0 0 1 194 226 H62 A32 32 0 0 1 30 194 V62 A32 32 0 0 1 62 30 Z
+    M96 104 A22 22 0 1 0 96 148 A22 22 0 1 0 96 104 Z
+    M128 126 Q154 96 180 126 Q154 134 128 126 Z
+    M84 156 Q130 206 176 156 Q130 178 84 156 Z"/>
+</g></svg>

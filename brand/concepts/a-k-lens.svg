@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Klippy concept A: K with a lens</title>
+  <!-- Concept A: K as stem + two equal arms, a lens dot seated in the counter. -->
+  <rect x="64" y="32" width="48" height="192" rx="24"/>
+  <path d="M88 128 L192 44" stroke="#000" stroke-width="48" stroke-linecap="round"/>
+  <path d="M88 128 L192 212" stroke="#000" stroke-width="48" stroke-linecap="round"/>
+  <circle cx="158" cy="128" r="25"/>
+</svg>

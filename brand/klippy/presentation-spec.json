@@ -1,0 +1,32 @@
+{
+  "brand": "Klippy",
+  "tagline": "Little strips of your best nights",
+  "brief": "A private photobooth for one couple: prop the phone, pick a delay, take a four-shot strip, and keep every strip as a shared collection of dates. Playful, intimate and warm, with a film-strip nostalgia.",
+  "adjectives": ["playful", "intimate", "warm", "cheeky", "nostalgic"],
+  "criteria": "Success: recognisable at 16 px, works in one colour, feels like a couple's photo booth rather than a camera app, and sits happily next to warm paper frames.",
+  "industry": "consumer-app",
+  "nav": ["Home", "Our dates", "Download"],
+  "brand_color": "#E4572E",
+  "greyscale": false,
+  "designer": "Klippy",
+  "round": 1,
+  "concepts": [
+    {
+      "name": "Wink",
+      "symbol": "klippy-symbol.svg",
+      "lockup": "klippy-lockup-horizontal.svg",
+      "idea": "A photo frame that winks at you: one open eye, one closed, a smile.",
+      "rationale": [
+        "About the two people, not the camera hardware",
+        "A face is remembered; the wink is the cheeky detail",
+        "Real holes in one path, so it works in one colour and on any background"
+      ]
+    }
+  ],
+  "recommendation": "Wink — the warmest option and the only one that hints at the couple instead of the equipment.",
+  "next_steps": [
+    "Device-check the app, then ship v0.1.0",
+    "Add the logo to the app and the GitHub release",
+    "Extend to a small identity: strip caption type, sticker set"
+  ]
+}

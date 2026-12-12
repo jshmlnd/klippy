@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Klippy app icon</title>
+  <!-- Launcher icon: cream wink on a vermilion tile. -->
+  <rect width="256" height="256" rx="56" fill="#E4572E"/>
+  <g transform="translate(38 38) scale(0.703125)" fill="#FFF6EE">
+    <path fill-rule="evenodd" d="M66 36 H190 A30 30 0 0 1 220 66 V190 A30 30 0 0 1 190 220 H66 A30 30 0 0 1 36 190 V66 A30 30 0 0 1 66 36 Z
+      M94 90 A18 18 0 1 0 94 126 A18 18 0 1 0 94 90 Z
+      M132 112 Q152 88 172 112 Q152 116 132 112 Z
+      M86 150 Q128 196 170 150 Q128 164 86 150 Z"/>
+  </g>
+</svg>

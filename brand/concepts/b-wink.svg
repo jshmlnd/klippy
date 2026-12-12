@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>Klippy concept B: winking photo frame</title>
+  <!-- Concept B: a photo frame winking, one open eye and one closed, a smile. -->
+  <rect x="36" y="36" width="184" height="184" rx="30"/>
+  <circle cx="94" cy="108" r="18" fill="#fff"/>
+  <path d="M132 112 Q152 94 172 112" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <path d="M86 150 Q128 190 170 150" stroke="#fff" stroke-width="16" fill="none" stroke-linecap="round"/>
+</svg>
