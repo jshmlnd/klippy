@@ -5,7 +5,7 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// The version shipped in this build. Bump it together with the release tag.
-const String appVersion = '0.3.0';
+const String appVersion = '0.4.0';
 
 /// The GitHub repository the releases are published to.
 const String releasesRepo = 'jshmlnd/klippy';
