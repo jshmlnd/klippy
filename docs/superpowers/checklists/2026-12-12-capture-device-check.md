@@ -2,7 +2,7 @@
 
 Run on a real Android phone with the debug APK.
 
-- [ ] 1. Install: copy `build\app\outputs\flutter-apk\app-release.apk` to the phone, open it, and allow "install unknown apps" when asked.
+- [ ] 1. Install: copy `build\app\outputs\flutter-apk\klippy.apk` to the phone, open it, and allow "install unknown apps" when asked.
 - [ ] 2. Countdown: prop the phone about two metres away, choose 5s, press the shutter, and confirm the digits can be read from there and the first shot fires at 5 seconds (give or take one).
 - [ ] 3. Sequence: four shots fire on their own three seconds apart, with "Shot N of 4" and the thumbnails filling in.
 - [ ] 4. Cancel: start a 20 second delay, press Cancel, and confirm nothing is shot.
