@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -125,7 +125,7 @@ class _CameraScreenState extends State<CameraScreen>
     try {
       draft = await widget.composer.compose(
         shots: _controller.shots,
-        mirror: widget.camera.isFront,
+        mirror: _mirrored,
         preset: _preset,
       );
     } catch (_) {
@@ -263,8 +263,12 @@ class _CameraScreenState extends State<CameraScreen>
     );
   }
 
+  /// The web camera already mirrors its own preview and shots.
+  bool get _mirrored => widget.camera.isFront && !kIsWeb;
+
   Widget _preview(bool isPortrait) {
-    final aspect = isPortrait
+    // A browser reports the video as it is shown; a phone reports the sensor.
+    final aspect = isPortrait && !kIsWeb
         ? 1 / widget.camera.previewAspect
         : widget.camera.previewAspect;
     return Center(
@@ -290,7 +294,7 @@ class _CameraScreenState extends State<CameraScreen>
                 child: AspectRatio(
                   aspectRatio: aspect,
                   child: Transform.flip(
-                    flipX: widget.camera.isFront,
+                    flipX: _mirrored,
                     child: widget.camera.buildPreview(),
                   ),
                 ),
@@ -688,8 +692,11 @@ class _CameraScreenState extends State<CameraScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    'Camera access is off. Turn it on in Settings > Apps > '
-                    'Klippy > Permissions, then try again.',
+                    kIsWeb
+                        ? 'Camera access is off. Allow the camera for this '
+                            'site in your browser, then try again.'
+                        : 'Camera access is off. Turn it on in Settings > '
+                            'Apps > Klippy > Permissions, then try again.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: KlippyType.courier,

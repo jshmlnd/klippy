@@ -1,5 +1,5 @@
-import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/klippy_theme.dart';
@@ -13,19 +13,21 @@ class StripDetailScreen extends StatelessWidget {
     super.key,
     required this.store,
     required this.strip,
-    required this.file,
+    required this.image,
   });
 
   final StripStore store;
   final SavedStrip strip;
-  final File file;
+  final Future<Uint8List> image;
 
   Future<void> _delete(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete this strip?'),
-        content: const Text('It is removed from the album on this phone.'),
+        content: const Text(kIsWeb
+            ? 'It is removed from the album in this browser.'
+            : 'It is removed from the album on this phone.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -79,10 +81,16 @@ class StripDetailScreen extends StatelessWidget {
                       InteractiveViewer(
                         maxScale: 5,
                         child: Center(
-                          child: Image.file(
-                            file,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, _, _) => const SizedBox.expand(),
+                          child: FutureBuilder<Uint8List>(
+                            future: image,
+                            builder: (context, snapshot) => snapshot.hasData
+                                ? Image.memory(
+                                    snapshot.data!,
+                                    fit: BoxFit.contain,
+                                    errorBuilder: (_, _, _) =>
+                                        const SizedBox.expand(),
+                                  )
+                                : const SizedBox.shrink(),
                           ),
                         ),
                       ),

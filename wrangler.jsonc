@@ -1,0 +1,8 @@
+// The website: the Flutter web build served as static assets.
+// Deploy with: flutter build web --release, then npx wrangler deploy
+{
+  "name": "klippy",
+  "compatibility_date": "2026-12-12",
+  "assets": { "directory": "./build/web" },
+  "routes": [{ "pattern": "klippy.steffijimei.me", "custom_domain": true }]
+}

@@ -1,6 +1,6 @@
-import 'dart:isolate';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:image/image.dart' as img;
@@ -187,20 +187,22 @@ class CanvasStripComposer implements StripComposer {
     return _encodeJpg(data!.buffer.asUint8List(), width, height, quality);
   }
 
-  /// Encodes RGBA pixels to JPEG on a background isolate, so the UI does not
-  /// freeze while a multi-megapixel strip is compressed.
+  /// Encodes RGBA pixels to JPEG off the UI thread, so the app does not freeze
+  /// while a multi-megapixel strip is compressed.
+  // shortcut: a browser has no isolates, so the page pauses while it encodes;
+  // use a web worker or the canvas encoder if that pause is too long.
   Future<Uint8List> _encodeJpg(
-      Uint8List rgba, int width, int height, int quality) {
-    final transferable = TransferableTypedData.fromList([rgba]);
-    return Isolate.run(() {
-      final pixels = transferable.materialize().asUint8List();
-      final image = img.Image.fromBytes(
-        width: width,
-        height: height,
-        bytes: pixels.buffer,
-        numChannels: 4,
-      );
-      return Uint8List.fromList(img.encodeJpg(image, quality: quality));
-    });
-  }
+          Uint8List rgba, int width, int height, int quality) =>
+      compute(_encodeJpgSync, (rgba, width, height, quality));
+}
+
+Uint8List _encodeJpgSync((Uint8List, int, int, int) job) {
+  final (rgba, width, height, quality) = job;
+  final image = img.Image.fromBytes(
+    width: width,
+    height: height,
+    bytes: rgba.buffer,
+    numChannels: 4,
+  );
+  return img.encodeJpg(image, quality: quality);
 }

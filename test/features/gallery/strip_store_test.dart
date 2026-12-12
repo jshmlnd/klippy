@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photobooth_app/features/gallery/album_files.dart';
 import 'package:photobooth_app/features/gallery/strip_store.dart';
 
 void main() {
@@ -15,11 +16,11 @@ void main() {
 
   test('a strip survives a reload', () async {
     final store = StripStore(
-        directory: directory, now: () => DateTime(2026, 3, 14, 19, 30));
+        files: AlbumFiles(directory), now: () => DateTime(2026, 3, 14, 19, 30));
     final added = await store.add(Uint8List.fromList([1, 2, 3]),
         date: DateTime(2026, 3, 14), place: 'La Playa');
 
-    final reopened = StripStore(directory: directory);
+    final reopened = StripStore(files: AlbumFiles(directory));
     final strips = await reopened.load();
 
     expect(strips.single.id, added.id);
@@ -30,7 +31,7 @@ void main() {
 
   test('strips load newest first', () async {
     var clock = DateTime(2026, 2, 14);
-    final store = StripStore(directory: directory, now: () => clock);
+    final store = StripStore(files: AlbumFiles(directory), now: () => clock);
     await store.add(Uint8List.fromList([1]),
         date: DateTime(2026, 2, 14), place: 'Home');
     clock = DateTime(2026, 3, 14);
@@ -44,7 +45,7 @@ void main() {
 
   test('remove deletes the entry and its file', () async {
     final store = StripStore(
-        directory: directory, now: () => DateTime(2026, 3, 14, 19, 30));
+        files: AlbumFiles(directory), now: () => DateTime(2026, 3, 14, 19, 30));
     final added = await store.add(Uint8List.fromList([1]),
         date: DateTime(2026, 3, 14), place: 'La Playa');
 
@@ -61,7 +62,7 @@ void main() {
     await File('${directory.path}${Platform.pathSeparator}index.json')
         .writeAsString('not json');
 
-    expect(await StripStore(directory: directory).load(), isEmpty);
+    expect(await StripStore(files: AlbumFiles(directory)).load(), isEmpty);
     expect(
         File('${directory.path}${Platform.pathSeparator}index.json.corrupt')
             .readAsStringSync(),

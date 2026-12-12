@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/camera/plugin_camera_service.dart';
@@ -177,7 +178,7 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ),
-        const CheckUpdatesButton(),
+        if (!kIsWeb) const CheckUpdatesButton(),
       ],
     );
   }

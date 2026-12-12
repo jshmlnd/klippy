@@ -17,7 +17,9 @@ class PluginCameraService implements CameraService {
   bool get isFront => _isFront;
 
   @override
-  double get previewAspect => _controller?.value.aspectRatio ?? 4 / 3;
+  // The plugin has no preview size until it is initialized.
+  double get previewAspect =>
+      isInitialized ? _controller!.value.aspectRatio : 4 / 3;
 
   @override
   Widget buildPreview() {

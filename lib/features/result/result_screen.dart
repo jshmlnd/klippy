@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/gallery/gallery_saver.dart';
@@ -213,7 +214,9 @@ class _ResultScreenState extends State<ResultScreen> {
                       child: PaperButton(
                         key: const Key('save'),
                         onPressed: _saving ? null : _save,
-                        child: Text(_saving ? 'Saving…' : 'Save to photos'),
+                        child: Text(_saving
+                            ? 'Saving…'
+                            : (kIsWeb ? 'Download' : 'Save to photos')),
                       ),
                     ),
                   ],
@@ -452,7 +455,7 @@ class _ResultScreenState extends State<ResultScreen> {
                 borderRadius: BorderRadius.circular(3),
               ),
               child: const Text(
-                'Saved to your photos',
+                kIsWeb ? 'Downloaded' : 'Saved to your photos',
                 style: TextStyle(
                   fontFamily: KlippyType.courier,
                   fontSize: 13,

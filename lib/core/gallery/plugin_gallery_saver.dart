@@ -1,25 +1,14 @@
 import 'dart:typed_data';
 
-import 'package:saver_gallery/saver_gallery.dart';
-
 import 'gallery_saver.dart';
+import 'save_image_io.dart' if (dart.library.js_interop) 'save_image_web.dart';
 
-/// The real gallery behind the `saver_gallery` plugin.
+/// The real gallery: the phone's photos, or a download on the web.
 class PluginGallerySaver implements GallerySaver {
   const PluginGallerySaver();
 
   @override
   Future<void> saveStrip(Uint8List jpg,
-      {required DateTime date, required String place}) async {
-    final result = await SaverGallery.saveImage(
-      jpg,
-      quality: 100,
-      fileName: stripFileName(date, place),
-      albumPath: 'Klippy',
-      skipIfExists: false,
-    );
-    if (!result.isSuccess) {
-      throw GallerySaveException(result.errorMessage ?? 'Unknown error');
-    }
-  }
+          {required DateTime date, required String place}) =>
+      saveImage(jpg, stripFileName(date, place));
 }

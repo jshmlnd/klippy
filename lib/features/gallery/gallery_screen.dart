@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -23,7 +23,7 @@ class GalleryScreen extends StatefulWidget {
 class _GalleryScreenState extends State<GalleryScreen> {
   late final StripStore _store = widget.store ?? StripStore();
   List<SavedStrip>? _strips;
-  Directory? _directory;
+  final Map<String, Future<Uint8List>> _images = {};
 
   @override
   void initState() {
@@ -33,16 +33,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
 
   Future<void> _load() async {
     final strips = await _store.load();
-    final directory = await _store.directory();
     if (!mounted) return;
-    setState(() {
-      _strips = strips;
-      _directory = directory;
-    });
+    setState(() => _strips = strips);
   }
 
-  File _fileOf(SavedStrip strip) => File(
-      '${_directory!.path}${Platform.pathSeparator}${strip.id}.jpg');
+  Future<Uint8List> _imageOf(SavedStrip strip) =>
+      _images.putIfAbsent(strip.id, () => _store.read(strip));
 
   Future<void> _open(SavedStrip strip) async {
     await Navigator.of(context).push(
@@ -50,7 +46,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
         builder: (_) => StripDetailScreen(
           store: _store,
           strip: strip,
-          file: _fileOf(strip),
+          image: _imageOf(strip),
         ),
       ),
     );
@@ -116,8 +112,8 @@ class _GalleryScreenState extends State<GalleryScreen> {
     }
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 240,
         mainAxisSpacing: 14,
         crossAxisSpacing: 14,
         childAspectRatio: 0.72,
@@ -135,11 +131,16 @@ class _GalleryScreenState extends State<GalleryScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: Image.file(
-                    _fileOf(strip),
-                    fit: BoxFit.contain,
-                    cacheWidth: 300,
-                    errorBuilder: (_, _, _) => const SizedBox.expand(),
+                  child: FutureBuilder<Uint8List>(
+                    future: _imageOf(strip),
+                    builder: (context, snapshot) => snapshot.hasData
+                        ? Image.memory(
+                            snapshot.data!,
+                            fit: BoxFit.contain,
+                            cacheWidth: 300,
+                            errorBuilder: (_, _, _) => const SizedBox.expand(),
+                          )
+                        : const SizedBox.expand(),
                   ),
                 ),
                 const SizedBox(height: 6),
