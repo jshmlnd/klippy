@@ -29,7 +29,9 @@ class StripLayout {
     final side = (short * 0.05).round();
     final top = side;
     final gap = (short / 30).round();
-    final captionHeight = (short * 0.15).round();
+    // 15% of the height is the blank bottom border of a real booth strip
+    // (where the date and place print).
+    final captionHeight = (h * 0.15).round();
 
     final photoWidth = w - 2 * side;
     final photosTop = top;

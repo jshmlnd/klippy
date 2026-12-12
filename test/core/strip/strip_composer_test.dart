@@ -63,7 +63,7 @@ void main() {
     final master = img.decodeJpg(draft.masterJpg)!;
     final layout = StripLayout.forPreset(StripPreset.twoBySixFour, withCaption: false);
     expect(master.width, 1200);
-    expect(master.height, 3480);
+    expect(master.height, 3120);
     expectClose(pixelAt(master, layout.photoRects[0]), red);
     expectClose(pixelAt(master, layout.photoRects[1]), green);
     expectClose(pixelAt(master, layout.photoRects[2]), blue);
@@ -76,7 +76,7 @@ void main() {
 
     final thumb = img.decodeJpg(draft.thumbJpg)!;
     expect(thumb.width, 300);
-    expect(thumb.height, 869);
+    expect(thumb.height, 780);
   });
 
   test('mirroring flips each shot left to right', () async {
@@ -119,8 +119,9 @@ void main() {
     expect(bytes[1], 17);
     expect(bytes[2], 17);
     var ink = 0; // caption-coloured pixels inside the caption area
-    for (var y = 3420; y < 3600; y++) {
-      for (var x = 60; x < 1140; x++) {
+    final caption = StripLayout.forPreset(StripPreset.twoBySixFour).captionRect;
+    for (var y = caption.top.round(); y < caption.bottom.round(); y++) {
+      for (var x = caption.left.round(); x < caption.right.round(); x++) {
         final i = (y * 1200 + x) * 4;
         if (bytes[i] > 200 && bytes[i + 1] > 200 && bytes[i + 2] > 200) ink++;
       }

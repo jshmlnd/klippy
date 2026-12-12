@@ -14,10 +14,10 @@ void main() {
       // 2:6 exactly, so a strip prints edge to edge on 2x6 paper.
       expect(layout.width * 3, layout.height);
       expect(layout.photoRects, hasLength(4));
-      expect(layout.photoRects.first, const Rect.fromLTWH(195, 60, 810, 810));
-      expect(layout.photoRects[1].top, 910);
-      expect(layout.photoRects.last.bottom, 3420);
-      expect(layout.captionRect, const Rect.fromLTWH(60, 3420, 1080, 180));
+      expect(layout.photoRects.first, const Rect.fromLTWH(240, 60, 720, 720));
+      expect(layout.photoRects[1].top, 820);
+      expect(layout.photoRects.last.bottom, 3060);
+      expect(layout.captionRect, const Rect.fromLTWH(60, 3060, 1080, 540));
     });
 
     test('2x6 3-photo: three square photos fill the same paper', () {
@@ -26,8 +26,8 @@ void main() {
       expect(layout.width, 1200);
       expect(layout.height, 3600);
       expect(layout.photoRects, hasLength(3));
-      expect(layout.photoRects.first, const Rect.fromLTWH(60, 80, 1080, 1080));
-      expect(layout.photoRects.last.bottom, 3400);
+      expect(layout.photoRects.first, const Rect.fromLTWH(114, 61, 973, 973));
+      expect(layout.photoRects.last.bottom, 3060);
     });
 
     test('4x6 portrait: one square photo centred on a 2:3 sheet', () {
@@ -35,8 +35,8 @@ void main() {
 
       expect(layout.width, 2400);
       expect(layout.height, 3600);
-      expect(layout.photoRects.single, const Rect.fromLTWH(120, 600, 2160, 2160));
-      expect(layout.captionRect, const Rect.fromLTWH(120, 3240, 2160, 360));
+      expect(layout.photoRects.single, const Rect.fromLTWH(120, 510, 2160, 2160));
+      expect(layout.captionRect, const Rect.fromLTWH(120, 3060, 2160, 540));
     });
 
     test('4x6 landscape: one square photo centred on a 3:2 sheet', () {
@@ -53,7 +53,7 @@ void main() {
       final master =
           StripLayout.forPreset(StripPreset.twoBySixFour, withCaption: false);
 
-      expect(master.height, 3480);
+      expect(master.height, 3120);
       expect(master.captionRect, Rect.zero);
       expect(master.photoRects, framed.photoRects);
     });
@@ -62,8 +62,8 @@ void main() {
       final layout = StripLayout.forPreset(StripPreset.twoBySixFour,
           width: 300, withCaption: false);
 
-      expect(layout.photoRects.first, const Rect.fromLTWH(49, 16, 202, 202));
-      expect(layout.height, 869);
+      expect(layout.photoRects.first, const Rect.fromLTWH(60, 15, 180, 180));
+      expect(layout.height, 780);
     });
   });
 
