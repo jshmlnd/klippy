@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 /// The version shipped in this build. Bump it together with the release tag.
-const String appVersion = '0.1.0';
+const String appVersion = '0.2.0';
 
 /// The GitHub repository the releases are published to.
 const String releasesRepo = 'jshmlnd/klippy';

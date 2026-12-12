@@ -5,7 +5,7 @@ import 'package:photobooth_app/features/home/check_updates_button.dart';
 void main() {
   Future<void> pumpButton(WidgetTester tester, Future<String?> Function() latestTag) {
     return tester.pumpWidget(MaterialApp(
-      home: Scaffold(appBar: AppBar(actions: [CheckUpdatesButton(latestTag: latestTag)])),
+      home: Scaffold(appBar: AppBar(actions: [CheckUpdatesButton(latestTag: latestTag, currentVersion: '0.1.0')])),
     ));
   }
 
