@@ -12,6 +12,7 @@ import '../../core/strip/strip_frame.dart';
 import '../../core/theme/klippy_theme.dart';
 import '../../core/ui/page_turn_route.dart';
 import '../../core/ui/paper.dart';
+import '../gallery/strip_store.dart';
 
 /// The framed strip, its caption and the way into the gallery.
 class ResultScreen extends StatefulWidget {
@@ -21,6 +22,7 @@ class ResultScreen extends StatefulWidget {
     required this.composer,
     required this.saver,
     required this.prefs,
+    this.store,
     this.now,
     this.retakeBuilder,
   });
@@ -29,6 +31,9 @@ class ResultScreen extends StatefulWidget {
   final StripComposer composer;
   final GallerySaver saver;
   final AppPrefs prefs;
+
+  /// The app's own album. Injected by tests; the app uses the documents folder.
+  final StripStore? store;
   final DateTime Function()? now;
 
   /// Builds the retake destination. Defaults to the camera screen with the
@@ -143,6 +148,8 @@ class _ResultScreenState extends State<ResultScreen> {
         preset: widget.draft.preset,
       );
       await widget.saver.saveStrip(jpg, date: _date, place: _place.text);
+      await (widget.store ?? StripStore())
+          .add(jpg, date: _date, place: _place.text);
       if (!mounted) return;
       unawaited(HapticFeedback.mediumImpact());
       setState(() => _saved = true);

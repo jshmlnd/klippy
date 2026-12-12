@@ -7,6 +7,7 @@ import '../../core/theme/klippy_theme.dart';
 import '../../core/ui/page_turn_route.dart';
 import '../../core/ui/paper.dart';
 import '../capture/camera_screen.dart';
+import '../gallery/gallery_screen.dart';
 import 'check_updates_button.dart';
 
 /// The album cover: one page, one action.
@@ -67,6 +68,26 @@ class HomeScreen extends StatelessWidget {
                       const Text(
                         'ADMIT 2',
                         style: TextStyle(fontSize: 9, letterSpacing: 1.2),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                PaperButton(
+                  key: const Key('open-album'),
+                  onPressed: () => Navigator.of(context).push(
+                    PageTurnRoute<void>(builder: (_) => const GalleryScreen()),
+                  ),
+                  filled: false,
+                  minHeight: 48,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.photo_library_outlined, size: 20),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Our album',
+                        style: TextStyle(fontSize: 16, letterSpacing: 1.2),
                       ),
                     ],
                   ),

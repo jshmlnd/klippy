@@ -8,18 +8,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/fake_composer.dart';
 import '../../support/fake_gallery_saver.dart';
+import '../../support/fake_strip_store.dart';
 import '../../support/fake_shots.dart';
 
 void main() {
   late AppPrefs prefs;
   late FakeComposer composer;
   late FakeGallerySaver saver;
+  late FakeStripStore store;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     prefs = AppPrefs();
     composer = FakeComposer();
     saver = FakeGallerySaver();
+    store = FakeStripStore();
   });
 
   Future<void> pumpResultScreen(
@@ -37,6 +40,7 @@ void main() {
           composer: composer,
           saver: saver,
           prefs: prefs,
+          store: store,
           now: () => DateTime(2026, 3, 14),
           retakeBuilder: retakeBuilder,
         ),
@@ -79,6 +83,9 @@ void main() {
 
     expect(saver.fileNames, ['Klippy_2026-03-14_La_Playa.jpg']);
     expect(find.text('Saved to your photos'), findsOneWidget);
+    final kept = await store.load();
+    expect(kept.single.place, 'La Playa');
+    expect(kept.single.date, DateTime(2026, 3, 14));
   });
 
   testWidgets('a failed save shows the reason and keeps the strip',
