@@ -7,6 +7,7 @@ import '../../core/camera/camera_service.dart';
 import '../../core/gallery/plugin_gallery_saver.dart';
 import '../../core/prefs/app_prefs.dart';
 import '../../core/strip/strip_composer.dart';
+import '../../core/strip/strip_preset.dart';
 import '../result/result_screen.dart';
 import 'capture_controller.dart';
 
@@ -43,6 +44,7 @@ class _CameraScreenState extends State<CameraScreen>
   Timer? _flashTimer;
   int _lastShots = 0;
   int _delaySeconds = 10;
+  StripPreset _preset = StripPreset.twoBySixFour;
 
   @override
   void initState() {
@@ -50,9 +52,14 @@ class _CameraScreenState extends State<CameraScreen>
     WidgetsBinding.instance.addObserver(this);
     _controller = _newController(10);
     widget.prefs.getDelaySeconds().then((seconds) {
-      if (!mounted) return;
+      if (!mounted || !_controller.canStart) return;
       _delaySeconds = seconds;
       _controller.setDelay(seconds);
+    });
+    widget.prefs.getPreset().then((preset) {
+      if (!mounted || preset == _preset || !_controller.canStart) return;
+      setState(() => _preset = preset);
+      _restart();
     });
     _init();
     _setWakelock(true);
@@ -62,6 +69,7 @@ class _CameraScreenState extends State<CameraScreen>
     return CaptureController(
       camera: widget.camera,
       delaySeconds: delaySeconds,
+      shotCount: _preset.photoCount,
     )..addListener(_onControllerChanged);
   }
 
@@ -110,6 +118,7 @@ class _CameraScreenState extends State<CameraScreen>
       draft = await widget.composer.compose(
         shots: _controller.shots,
         mirror: widget.camera.isFront,
+        preset: _preset,
       );
     } catch (_) {
       if (!mounted) return;
@@ -173,6 +182,13 @@ class _CameraScreenState extends State<CameraScreen>
     _controller.setDelay(seconds);
     _delaySeconds = seconds;
     unawaited(widget.prefs.setDelaySeconds(seconds));
+  }
+
+  void _selectPreset(StripPreset preset) {
+    if (!_controller.canStart || preset == _preset) return;
+    setState(() => _preset = preset);
+    unawaited(widget.prefs.setPreset(preset));
+    _restart();
   }
 
   @override
@@ -307,7 +323,7 @@ class _CameraScreenState extends State<CameraScreen>
             Text(
               _controller.isInitialDelay
                   ? 'Get ready'
-                  : 'Shot ${_controller.shotsTaken + 1} of 4',
+                  : 'Shot ${_controller.shotsTaken + 1} of ${_preset.photoCount}',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: Colors.white70,
@@ -362,7 +378,7 @@ class _CameraScreenState extends State<CameraScreen>
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < 4; i++)
+        for (var i = 0; i < _preset.photoCount; i++)
           Container(
             width: 28,
             height: 36,
@@ -407,6 +423,17 @@ class _CameraScreenState extends State<CameraScreen>
               else if (_controller.phase == CapturePhase.failed)
                 _failedControls()
               else ...[
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (final preset in StripPreset.values)
+                        _presetButton(preset),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
                 Wrap(
                   alignment: WrapAlignment.center,
                   spacing: 8,
@@ -438,6 +465,22 @@ class _CameraScreenState extends State<CameraScreen>
           child: const Text('Try again'),
         ),
       ],
+    );
+  }
+
+  Widget _presetButton(StripPreset preset) {
+    final selected = _preset == preset;
+    return TextButton(
+      key: Key('layout-${preset.name}'),
+      onPressed: () => _selectPreset(preset),
+      style: TextButton.styleFrom(
+        foregroundColor: selected ? Colors.black : Colors.white,
+        backgroundColor: selected ? Colors.white : Colors.white12,
+        minimumSize: const Size(48, 36),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        textStyle: const TextStyle(fontSize: 12),
+      ),
+      child: Text(preset.label),
     );
   }
 

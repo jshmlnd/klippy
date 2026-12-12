@@ -72,6 +72,7 @@ class _ResultScreenState extends State<ResultScreen> {
       masterJpg: widget.draft.masterJpg,
       frame: _frame,
       caption: _caption,
+      preset: widget.draft.preset,
     );
     if (!mounted) {
       image.dispose();
@@ -116,6 +117,7 @@ class _ResultScreenState extends State<ResultScreen> {
         masterJpg: widget.draft.masterJpg,
         frame: _frame,
         caption: _caption,
+        preset: widget.draft.preset,
       );
       await widget.saver
           .saveStrip(jpg, date: _date, place: _place.text);

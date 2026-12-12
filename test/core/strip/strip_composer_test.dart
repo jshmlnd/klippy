@@ -6,6 +6,7 @@ import 'package:image/image.dart' as img;
 import 'package:photobooth_app/core/strip/canvas_strip_composer.dart';
 import 'package:photobooth_app/core/strip/strip_frame.dart';
 import 'package:photobooth_app/core/strip/strip_layout.dart';
+import 'package:photobooth_app/core/strip/strip_preset.dart';
 
 import '../../support/fake_shots.dart';
 
@@ -60,7 +61,7 @@ void main() {
         await const CanvasStripComposer().compose(shots: fourShots(), mirror: false);
 
     final master = img.decodeJpg(draft.masterJpg)!;
-    final layout = StripLayout.forWidth(1200, withCaption: false);
+    final layout = StripLayout.forPreset(StripPreset.twoBySixFour, withCaption: false);
     expect(master.width, 1200);
     expect(master.height, 3480);
     expectClose(pixelAt(master, layout.photoRects[0]), red);
@@ -75,7 +76,7 @@ void main() {
 
     final thumb = img.decodeJpg(draft.thumbJpg)!;
     expect(thumb.width, 300);
-    expect(thumb.height, 872);
+    expect(thumb.height, 868);
   });
 
   test('mirroring flips each shot left to right', () async {
@@ -84,7 +85,7 @@ void main() {
         .compose(shots: [shot, shot, shot, shot], mirror: true);
 
     final master = img.decodeJpg(draft.masterJpg)!;
-    final rect = StripLayout.forWidth(1200, withCaption: false).photoRects.first;
+    final rect = StripLayout.forPreset(StripPreset.twoBySixFour, withCaption: false).photoRects.first;
     expectClose(
         pixelAt(
             master,
@@ -156,7 +157,7 @@ void main() {
         await const CanvasStripComposer().compose(shots: [shot, shot, shot, shot], mirror: false);
 
     final thumb = img.decodeJpg(draft.thumbJpg)!;
-    final rect = StripLayout.forWidth(300, withCaption: false).photoRects.first;
+    final rect = StripLayout.forPreset(StripPreset.twoBySixFour, width: 300, withCaption: false).photoRects.first;
     var mid = 0;
     var total = 0;
     for (var y = rect.top.round() + 20; y < rect.bottom.round() - 20; y++) {

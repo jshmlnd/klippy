@@ -8,8 +8,8 @@ import 'package:image/image.dart' as img;
 import 'strip_composer.dart';
 import 'strip_frame.dart';
 import 'strip_layout.dart';
+import 'strip_preset.dart';
 
-const int stripWidth = 1200;
 const int thumbWidth = 300;
 const int masterJpgQuality = 82;
 const int thumbJpgQuality = 80;
@@ -29,7 +29,9 @@ class CanvasStripComposer implements StripComposer {
 
   @override
   Future<StripDraft> compose(
-      {required List<Uint8List> shots, required bool mirror}) async {
+      {required List<Uint8List> shots,
+      required bool mirror,
+      StripPreset preset = StripPreset.twoBySixFour}) async {
     final images = <ui.Image>[];
     try {
       for (final shot in shots) {
@@ -39,7 +41,7 @@ class CanvasStripComposer implements StripComposer {
         codec.dispose();
       }
 
-      final masterLayout = StripLayout.forWidth(stripWidth, withCaption: false);
+      final masterLayout = StripLayout.forPreset(preset, withCaption: false);
       final masterPicture = _recordStrip(images, masterLayout, mirror);
       final masterImage = await masterPicture
           .toImage(masterLayout.width, masterLayout.height);
@@ -47,7 +49,8 @@ class CanvasStripComposer implements StripComposer {
       final masterJpg = await _encodeJpgImage(masterImage, masterJpgQuality);
       masterImage.dispose();
 
-      final thumbLayout = StripLayout.forWidth(thumbWidth, withCaption: false);
+      final thumbLayout =
+          StripLayout.forPreset(preset, width: thumbWidth, withCaption: false);
       final thumbPicture = _recordStrip(images, thumbLayout, mirror);
       final thumbImage =
           await thumbPicture.toImage(thumbLayout.width, thumbLayout.height);
@@ -55,7 +58,8 @@ class CanvasStripComposer implements StripComposer {
       final thumbJpg = await _encodeJpgImage(thumbImage, thumbJpgQuality);
       thumbImage.dispose();
 
-      return StripDraft(masterJpg: masterJpg, thumbJpg: thumbJpg);
+      return StripDraft(
+          masterJpg: masterJpg, thumbJpg: thumbJpg, preset: preset);
     } finally {
       for (final image in images) {
         image.dispose();
@@ -67,13 +71,14 @@ class CanvasStripComposer implements StripComposer {
   Future<ui.Image> renderFramedImage(
       {required Uint8List masterJpg,
       required StripFrame frame,
-      required String caption}) async {
+      required String caption,
+      StripPreset preset = StripPreset.twoBySixFour}) async {
     final codec = await ui.instantiateImageCodec(masterJpg);
     final master = (await codec.getNextFrame()).image;
     codec.dispose();
     try {
-      final layout = StripLayout.forWidth(stripWidth, withCaption: true);
-      final picture = _recordFramed(master, frame, caption);
+      final layout = StripLayout.forPreset(preset);
+      final picture = _recordFramed(master, frame, caption, preset);
       try {
         return await picture.toImage(layout.width, layout.height);
       } finally {
@@ -88,9 +93,10 @@ class CanvasStripComposer implements StripComposer {
   Future<Uint8List> renderFramedJpg(
       {required Uint8List masterJpg,
       required StripFrame frame,
-      required String caption}) async {
+      required String caption,
+      StripPreset preset = StripPreset.twoBySixFour}) async {
     final image = await renderFramedImage(
-        masterJpg: masterJpg, frame: frame, caption: caption);
+        masterJpg: masterJpg, frame: frame, caption: caption, preset: preset);
     try {
       return await _encodeJpgImage(image, framedJpgQuality);
     } finally {
@@ -109,9 +115,10 @@ class CanvasStripComposer implements StripComposer {
     );
     for (var i = 0; i < images.length; i++) {
       final image = images[i];
-      final source = centerCrop(
-          ui.Size(image.width.toDouble(), image.height.toDouble()));
       final target = layout.photoRects[i];
+      final source = centerCrop(
+          ui.Size(image.width.toDouble(), image.height.toDouble()),
+          aspect: target.width / target.height);
       canvas.save();
       if (mirror) {
         canvas.translate(target.left + target.right, 0);
@@ -128,10 +135,10 @@ class CanvasStripComposer implements StripComposer {
   }
 
   ui.Picture _recordFramed(
-      ui.Image master, StripFrame frame, String caption) {
-    final layout = StripLayout.forWidth(stripWidth, withCaption: true);
+      ui.Image master, StripFrame frame, String caption, StripPreset preset) {
+    final layout = StripLayout.forPreset(preset);
     final masterRects =
-        StripLayout.forWidth(stripWidth, withCaption: false).photoRects;
+        StripLayout.forPreset(preset, withCaption: false).photoRects;
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder);
     canvas.drawRect(
@@ -151,14 +158,15 @@ class CanvasStripComposer implements StripComposer {
 
   void _paintCaption(
       ui.Canvas canvas, ui.Rect rect, String caption, ui.Color color) {
+    final fontSize = 44.0 * rect.width / 1080;
     final painter = TextPainter(
       text: TextSpan(
         text: caption,
         style: TextStyle(
           color: color,
           fontFamily: captionFontFamily,
-          fontSize: 44,
-          letterSpacing: 3,
+          fontSize: fontSize,
+          letterSpacing: fontSize * 3 / 44,
           fontFamilyFallback: const ['Noto Color Emoji', 'sans-serif'],
         ),
       ),

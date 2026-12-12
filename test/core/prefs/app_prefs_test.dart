@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photobooth_app/core/prefs/app_prefs.dart';
 import 'package:photobooth_app/core/strip/strip_frame.dart';
+import 'package:photobooth_app/core/strip/strip_preset.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -28,5 +29,21 @@ void main() {
     SharedPreferences.setMockInitialValues({'delay_seconds': 7});
 
     expect(await AppPrefs().getDelaySeconds(), 10);
+  });
+
+  test('defaults to the 2x6 4-photo layout and remembers a change', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = AppPrefs();
+
+    expect(await prefs.getPreset(), StripPreset.twoBySixFour);
+    await prefs.setPreset(StripPreset.fourBySixPortrait);
+    expect(await prefs.getPreset(), StripPreset.fourBySixPortrait);
+  });
+
+  test('falls back to the default layout for an unknown stored value',
+      () async {
+    SharedPreferences.setMockInitialValues({'strip_preset': 'nope'});
+
+    expect(await AppPrefs().getPreset(), StripPreset.twoBySixFour);
   });
 }

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photobooth_app/core/prefs/app_prefs.dart';
 import 'package:photobooth_app/core/strip/strip_composer.dart';
+import 'package:photobooth_app/core/strip/strip_preset.dart';
 import 'package:photobooth_app/features/capture/camera_screen.dart';
 import 'package:photobooth_app/features/result/result_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -86,6 +87,27 @@ void main() {
 
     expect(camera.takeCount, 0);
     expect(find.byKey(const Key('shutter')), findsOneWidget);
+  });
+
+  testWidgets('choosing the 3-photo layout takes three shots', (tester) async {
+    await pumpCameraScreen(tester);
+    await tester.tap(find.byKey(const Key('delay-5')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('layout-twoBySixThree')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('shutter')));
+
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pump();
+
+    expect(camera.takeCount, 3);
+    expect(composer.composeCount, 1);
+    expect(composer.lastShotCount, 3);
+    expect(composer.lastPreset, StripPreset.twoBySixThree);
+    expect(await prefs.getPreset(), StripPreset.twoBySixThree);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('hands the composed strip over after four shots', (tester) async {

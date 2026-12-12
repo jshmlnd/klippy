@@ -12,3 +12,4 @@ Run on a real Android phone with the debug APK.
 - [ ] 8. Frames: all four render, and the caption shows the date and place.
 - [ ] 9. Save: the strip appears in the gallery under Klippy, and its file is under 2 MB.
 - [ ] 10. Retake: it goes back to the camera with the same delay.
+11. Layouts: pick each of the four layouts, take a strip, and confirm the saved image has the right shape (2x6 strip or 4x6 sheet) and prints without cropping.

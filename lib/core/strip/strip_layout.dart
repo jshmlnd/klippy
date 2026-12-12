@@ -1,11 +1,6 @@
 import 'dart:ui';
 
-const int _baseWidth = 1200;
-const int _sideMargin = 60;
-const int _topMargin = 60;
-const int _gap = 40;
-const int _captionHeight = 180; // keeps the framed strip exactly 2:6, i.e. 2x6 paper
-const int _photoCount = 4;
+import 'strip_preset.dart';
 
 class StripLayout {
   const StripLayout({
@@ -20,38 +15,64 @@ class StripLayout {
   final List<Rect> photoRects;
   final Rect captionRect;
 
-  static StripLayout forWidth(int width, {required bool withCaption}) {
-    final scale = width / _baseWidth;
-    final side = (_sideMargin * scale).round();
-    final top = (_topMargin * scale).round();
-    final gap = (_gap * scale).round();
-    final captionHeight = (_captionHeight * scale).round();
-    final photoWidth = width - 2 * side;
-    final photoHeight = (photoWidth * 3 / 4).round();
+  /// Lays [preset] out at [width] (the preset's own width by default).
+  ///
+  /// The photo slots are computed as if the caption were drawn, even when it
+  /// is not, so the frameless master and the framed strip line up one to one.
+  static StripLayout forPreset(StripPreset preset,
+      {int? width, bool withCaption = true}) {
+    final w = width ?? preset.width;
+    final scale = w / preset.width;
+    final h = (preset.height * scale).round();
+    final short =
+        (preset.width < preset.height ? preset.width : preset.height) * scale;
+    final side = (short * 0.05).round();
+    final top = side;
+    final gap = (short / 30).round();
+    final captionHeight = (short * 0.15).round();
 
-    final photoRects = [
-      for (var i = 0; i < _photoCount; i++)
-        Rect.fromLTWH(
+    final photoWidth = w - 2 * side;
+    final photosTop = top;
+    final photosBottom = h - captionHeight;
+    final count = preset.photoCount;
+
+    final photoRects = <Rect>[];
+    if (count == 1) {
+      // A single photo keeps its 4:3 shape, centred, so nothing is cropped
+      // away on a 4x6 sheet.
+      var pw = photoWidth;
+      var ph = (pw * 3 / 4).round();
+      final area = photosBottom - photosTop;
+      if (ph > area) {
+        ph = area;
+        pw = (ph * 4 / 3).round();
+      }
+      photoRects.add(Rect.fromLTWH(
+        ((w - pw) / 2).roundToDouble(),
+        (photosTop + (area - ph) / 2).roundToDouble(),
+        pw.toDouble(),
+        ph.toDouble(),
+      ));
+    } else {
+      final slotHeight = (photosBottom - photosTop - (count - 1) * gap) ~/ count;
+      for (var i = 0; i < count; i++) {
+        photoRects.add(Rect.fromLTWH(
           side.toDouble(),
-          (top + i * (photoHeight + gap)).toDouble(),
+          (photosTop + i * (slotHeight + gap)).toDouble(),
           photoWidth.toDouble(),
-          photoHeight.toDouble(),
-        ),
-    ];
-    final photosBottom =
-        top + _photoCount * photoHeight + (_photoCount - 1) * gap;
+          slotHeight.toDouble(),
+        ));
+      }
+    }
 
+    final lastBottom = photoRects.isEmpty ? photosTop : photoRects.last.bottom;
     return StripLayout(
-      width: width,
-      height: withCaption ? photosBottom + captionHeight : photosBottom + top,
+      width: w,
+      height: withCaption ? h : lastBottom.round() + top,
       photoRects: photoRects,
       captionRect: withCaption
-          ? Rect.fromLTWH(
-              side.toDouble(),
-              photosBottom.toDouble(),
-              photoWidth.toDouble(),
-              captionHeight.toDouble(),
-            )
+          ? Rect.fromLTWH(side.toDouble(), photosBottom.toDouble(),
+              photoWidth.toDouble(), captionHeight.toDouble())
           : Rect.zero,
     );
   }
