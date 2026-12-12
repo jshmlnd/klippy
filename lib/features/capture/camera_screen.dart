@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -8,6 +11,9 @@ import '../../core/gallery/plugin_gallery_saver.dart';
 import '../../core/prefs/app_prefs.dart';
 import '../../core/strip/strip_composer.dart';
 import '../../core/strip/strip_preset.dart';
+import '../../core/theme/klippy_theme.dart';
+import '../../core/ui/page_turn_route.dart';
+import '../../core/ui/paper.dart';
 import '../result/result_screen.dart';
 import 'capture_controller.dart';
 
@@ -103,6 +109,7 @@ class _CameraScreenState extends State<CameraScreen>
   }
 
   void _flashShot() {
+    unawaited(HapticFeedback.mediumImpact());
     _flashTimer?.cancel();
     _flash = true;
     _flashTimer = Timer(const Duration(milliseconds: 150), () {
@@ -137,7 +144,7 @@ class _CameraScreenState extends State<CameraScreen>
       await widget.camera.dispose().catchError((Object _) {});
       if (!mounted) return;
       await Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        PageTurnRoute<void>(
           builder: (_) => ResultScreen(
             draft: draft,
             composer: widget.composer,
@@ -227,27 +234,30 @@ class _CameraScreenState extends State<CameraScreen>
     final counting = _controller.phase == CapturePhase.counting ||
         _controller.phase == CapturePhase.shooting;
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          _preview(isPortrait),
-          _guide(),
-          if (_flash)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: Container(
-                  key: const Key('flash'),
-                  color: Colors.white.withValues(alpha: 0.85),
+      backgroundColor: KlippyColors.ink,
+      body: PaperBackground(
+        color: KlippyColors.ink,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _preview(isPortrait),
+            _guide(),
+            if (_flash)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Container(
+                    key: const Key('flash'),
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
                 ),
               ),
-            ),
-          if (counting) _countdown(size.shortestSide),
-          _topBar(),
-          _bottomControls(counting),
-          if (_developing) _developingOverlay(),
-          if (_cameraError != null) _errorPanel(),
-        ],
+            if (counting) _countdown(size.shortestSide),
+            _topBar(),
+            _bottomControls(counting),
+            if (_developing) _developingOverlay(),
+            if (_cameraError != null) _errorPanel(),
+          ],
+        ),
       ),
     );
   }
@@ -257,11 +267,38 @@ class _CameraScreenState extends State<CameraScreen>
         ? 1 / widget.camera.previewAspect
         : widget.camera.previewAspect;
     return Center(
-      child: AspectRatio(
-        aspectRatio: aspect,
-        child: Transform.flip(
-          flipX: widget.camera.isFront,
-          child: widget.camera.buildPreview(),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 56, 14, 56),
+        child: Transform.rotate(
+          angle: -0.012,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 26),
+                decoration: BoxDecoration(
+                  color: KlippyColors.paper,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.55),
+                      offset: const Offset(3, 6),
+                      blurRadius: 18,
+                    ),
+                  ],
+                ),
+                child: AspectRatio(
+                  aspectRatio: aspect,
+                  child: Transform.flip(
+                    flipX: widget.camera.isFront,
+                    child: widget.camera.buildPreview(),
+                  ),
+                ),
+              ),
+              const Positioned.fill(
+                child: IgnorePointer(child: PhotoCorners(size: 16)),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -280,12 +317,13 @@ class _CameraScreenState extends State<CameraScreen>
               ),
               Positioned.fromRect(
                 rect: rect,
-                child: IgnorePointer(
-                  child: Container(
-                    key: const Key('capture-guide'),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white70, width: 2),
+                child: const IgnorePointer(
+                  child: CustomPaint(
+                    key: Key('capture-guide'),
+                    painter: DashedBorderPainter(
+                      color: Colors.white70,
+                      dash: 12,
+                      gap: 9,
                     ),
                   ),
                 ),
@@ -315,23 +353,48 @@ class _CameraScreenState extends State<CameraScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              _controller.isInitialDelay
-                  ? 'Get ready'
-                  : 'Shot ${_controller.shotsTaken + 1} of ${_preset.photoCount}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white70,
-                fontSize: 18,
-                letterSpacing: 2,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              decoration: BoxDecoration(
+                color: KlippyColors.ink.withValues(alpha: 0.55),
+                border: Border.all(color: Colors.white38),
+                borderRadius: BorderRadius.circular(2),
+              ),
+              child: Text(
+                _controller.isInitialDelay
+                    ? 'Get ready'
+                    : 'Shot ${_controller.shotsTaken + 1} of ${_preset.photoCount}',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: KlippyType.courier,
+                  color: Colors.white70,
+                  fontSize: 13,
+                  letterSpacing: 2,
+                ),
               ),
             ),
-            Text(
-              '${_controller.secondsLeft}',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: shortestSide * 0.4,
-                fontWeight: FontWeight.w700,
+            TweenAnimationBuilder<double>(
+              key: ValueKey<int>(_controller.secondsLeft),
+              tween: Tween<double>(begin: 0.82, end: 1),
+              duration: const Duration(milliseconds: 380),
+              curve: Curves.easeOutBack,
+              builder: (context, scale, child) =>
+                  Transform.scale(scale: scale, child: child),
+              child: Text(
+                '${_controller.secondsLeft}',
+                style: TextStyle(
+                  fontFamily: KlippyType.hand,
+                  fontWeight: FontWeight.w700,
+                  color: KlippyColors.cream,
+                  height: 1,
+                  fontSize: math.max(shortestSide * 0.4, 100),
+                  shadows: [
+                    Shadow(
+                      color: KlippyColors.ink.withValues(alpha: 0.7),
+                      blurRadius: 18,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -346,22 +409,25 @@ class _CameraScreenState extends State<CameraScreen>
       left: 0,
       right: 0,
       child: SafeArea(
-        child: Row(
-          children: [
-            IconButton(
-              key: const Key('back'),
-              onPressed: () => Navigator.of(context).maybePop(),
-              icon: const Icon(Icons.arrow_back),
-              color: Colors.white,
-            ),
-            Expanded(child: _thumbnails()),
-            IconButton(
-              key: const Key('flip'),
-              onPressed: _flip,
-              icon: const Icon(Icons.cameraswitch),
-              color: Colors.white,
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+          child: Row(
+            children: [
+              PaperIconButton(
+                key: const Key('back'),
+                tooltip: 'Back',
+                onPressed: () => Navigator.of(context).maybePop(),
+                child: const Icon(Icons.arrow_back),
+              ),
+              Expanded(child: _thumbnails()),
+              PaperIconButton(
+                key: const Key('flip'),
+                tooltip: 'Flip camera',
+                onPressed: _flip,
+                child: const Icon(Icons.cameraswitch),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -374,22 +440,7 @@ class _CameraScreenState extends State<CameraScreen>
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < _preset.photoCount; i++)
-          Container(
-            width: 28,
-            height: 36,
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(
-              color: Colors.white12,
-              border: Border.all(color: Colors.white38),
-              borderRadius: BorderRadius.circular(3),
-              image: i < shots.length
-                  ? DecorationImage(
-                      image: MemoryImage(shots[i]),
-                      fit: BoxFit.cover,
-                    )
-                  : null,
-            ),
-          ),
+          _Thumb(index: i, bytes: i < shots.length ? shots[i] : null),
       ],
     );
   }
@@ -400,19 +451,29 @@ class _CameraScreenState extends State<CameraScreen>
       right: 0,
       bottom: 0,
       child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        top: false,
+        child: Container(
+          decoration: BoxDecoration(
+            color: KlippyColors.cream,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.5),
+                offset: const Offset(0, -3),
+                blurRadius: 16,
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (counting)
-                OutlinedButton(
+                PaperButton(
                   key: const Key('cancel'),
+                  filled: false,
                   onPressed: _controller.cancel,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.white54),
-                  ),
+                  minHeight: 44,
                   child: const Text('Cancel'),
                 )
               else if (_controller.phase == CapturePhase.failed)
@@ -453,10 +514,13 @@ class _CameraScreenState extends State<CameraScreen>
       children: [
         Text(
           _controller.errorMessage ?? 'Could not take the photo.',
-          style: const TextStyle(color: Colors.white),
+          style: const TextStyle(color: KlippyColors.ink),
         ),
-        TextButton(
+        const SizedBox(height: 8),
+        PaperButton(
+          filled: false,
           onPressed: _restart,
+          minHeight: 44,
           child: const Text('Try again'),
         ),
       ],
@@ -465,48 +529,109 @@ class _CameraScreenState extends State<CameraScreen>
 
   Widget _presetButton(StripPreset preset) {
     final selected = _preset == preset;
-    return TextButton(
+    return GestureDetector(
       key: Key('layout-${preset.name}'),
-      onPressed: () => _selectPreset(preset),
-      style: TextButton.styleFrom(
-        foregroundColor: selected ? Colors.black : Colors.white,
-        backgroundColor: selected ? Colors.white : Colors.white12,
-        minimumSize: const Size(48, 36),
+      onTap: () => _selectPreset(preset),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        constraints: const BoxConstraints(minHeight: 36, minWidth: 48),
+        margin: const EdgeInsets.symmetric(horizontal: 3),
         padding: const EdgeInsets.symmetric(horizontal: 10),
-        textStyle: const TextStyle(fontSize: 12),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? KlippyColors.ink : Colors.transparent,
+          border: Border.all(
+            color: selected
+                ? KlippyColors.ink
+                : KlippyColors.ink.withValues(alpha: 0.35),
+          ),
+          borderRadius: BorderRadius.circular(3),
+        ),
+        child: Text(
+          preset.label,
+          style: TextStyle(
+            fontFamily: KlippyType.courier,
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+            color: selected ? KlippyColors.cream : KlippyColors.ink,
+          ),
+        ),
       ),
-      child: Text(preset.label),
     );
   }
 
   Widget _delayButton(int seconds) {
     final selected = _controller.delaySeconds == seconds;
-    return TextButton(
+    return GestureDetector(
       key: Key('delay-$seconds'),
-      onPressed: () => _selectDelay(seconds),
-      style: TextButton.styleFrom(
-        foregroundColor: selected ? Colors.black : Colors.white,
-        backgroundColor: selected ? Colors.white : Colors.white12,
-        minimumSize: const Size(48, 40),
+      onTap: () => _selectDelay(seconds),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 40),
         padding: const EdgeInsets.symmetric(horizontal: 12),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? KlippyColors.vermilion : Colors.transparent,
+          border: Border.all(
+            color: selected ? KlippyColors.ink : KlippyColors.ink.withValues(alpha: 0.35),
+            width: selected ? 1.5 : 1,
+          ),
+          borderRadius: BorderRadius.circular(3),
+        ),
+        child: Text(
+          '${seconds}s',
+          style: TextStyle(
+            fontFamily: KlippyType.courier,
+            fontSize: 14,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+            color: selected ? KlippyColors.cream : KlippyColors.ink,
+          ),
+        ),
       ),
-      child: Text('${seconds}s'),
     );
   }
 
   Widget _shutter() {
-    return SizedBox(
-      width: 72,
-      height: 72,
-      child: Material(
-        shape: const CircleBorder(),
-        color: Colors.white,
-        child: InkWell(
-          key: const Key('shutter'),
-          customBorder: const CircleBorder(),
-          onTap: _controller.canStart ? _controller.start : null,
-          child: const Center(
-            child: Icon(Icons.camera_alt, color: Colors.black, size: 32),
+    return Semantics(
+      button: true,
+      label: 'Take the photos',
+      child: GestureDetector(
+        key: const Key('shutter'),
+        onTap: _controller.canStart
+            ? () {
+                unawaited(HapticFeedback.lightImpact());
+                _controller.start();
+              }
+            : null,
+        child: Container(
+          width: 78,
+          height: 78,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: KlippyColors.vermilion,
+            border: Border.all(color: KlippyColors.ink, width: 2),
+            boxShadow: [
+              BoxShadow(
+                color: KlippyColors.ink.withValues(alpha: 0.35),
+                offset: const Offset(1, 3),
+                blurRadius: 6,
+              ),
+            ],
+          ),
+          child: Center(
+            child: Container(
+              width: 58,
+              height: 58,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: KlippyColors.cream.withValues(alpha: 0.5)),
+              ),
+              child: const Icon(
+                Icons.photo_camera,
+                color: KlippyColors.cream,
+                size: 30,
+              ),
+            ),
           ),
         ),
       ),
@@ -514,13 +639,31 @@ class _CameraScreenState extends State<CameraScreen>
   }
 
   Widget _developingOverlay() {
-    return const Positioned.fill(
+    return Positioned.fill(
       child: ColoredBox(
-        color: Colors.black54,
+        color: KlippyColors.ink.withValues(alpha: 0.82),
         child: Center(
-          child: Text(
-            'Developing…',
-            style: TextStyle(color: Colors.white, fontSize: 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Developing…',
+                style: TextStyle(
+                  fontFamily: KlippyType.hand,
+                  color: KlippyColors.cream,
+                  fontSize: 36,
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: 140,
+                child: LinearProgressIndicator(
+                  minHeight: 4,
+                  color: KlippyColors.vermilion,
+                  backgroundColor: KlippyColors.cream.withValues(alpha: 0.2),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -530,29 +673,95 @@ class _CameraScreenState extends State<CameraScreen>
   Widget _errorPanel() {
     return Positioned.fill(
       child: ColoredBox(
-        color: Colors.black87,
+        color: KlippyColors.ink.withValues(alpha: 0.88),
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Camera access is off. Turn it on in Settings > Apps > '
-                  'Klippy > Permissions, then try again.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontSize: 16),
-                ),
-                const SizedBox(height: 16),
-                FilledButton(
-                  key: const Key('retry-camera'),
-                  onPressed: _init,
-                  child: const Text('Try again'),
-                ),
-              ],
+            child: PaperCard(
+              padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Camera access is off. Turn it on in Settings > Apps > '
+                    'Klippy > Permissions, then try again.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: KlippyType.courier,
+                      color: KlippyColors.ink,
+                      fontSize: 15,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  PaperButton(
+                    key: const Key('retry-camera'),
+                    onPressed: _init,
+                    minHeight: 44,
+                    child: const Text('Try again'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// A mini print: empty slot, then the shot drops onto the page.
+class _Thumb extends StatelessWidget {
+  const _Thumb({required this.index, required this.bytes});
+
+  final int index;
+  final Uint8List? bytes;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = bytes;
+    return TweenAnimationBuilder<double>(
+      key: ValueKey<bool>(image != null),
+      tween: Tween<double>(begin: image == null ? 1 : 0.4, end: 1),
+      duration: const Duration(milliseconds: 380),
+      curve: Curves.easeOutBack,
+      builder: (context, scale, child) => Transform.scale(
+        scale: scale,
+        child: Transform.rotate(
+          angle: index.isEven ? -0.05 : 0.05,
+          child: child,
+        ),
+      ),
+      child: Container(
+        width: 34,
+        height: 42,
+        margin: const EdgeInsets.symmetric(horizontal: 3),
+        padding: const EdgeInsets.fromLTRB(3, 3, 3, 8),
+        decoration: BoxDecoration(
+          color: KlippyColors.paper,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.4),
+              offset: const Offset(1, 2),
+              blurRadius: 3,
+            ),
+          ],
+        ),
+        child: image != null
+            ? Image.memory(image, fit: BoxFit.cover, gaplessPlayback: true)
+            : Container(
+                color: KlippyColors.ink.withValues(alpha: 0.06),
+                child: Center(
+                  child: Text(
+                    '${index + 1}',
+                    style: TextStyle(
+                      fontFamily: KlippyType.hand,
+                      fontSize: 15,
+                      color: KlippyColors.ink.withValues(alpha: 0.55),
+                    ),
+                  ),
+                ),
+              ),
       ),
     );
   }

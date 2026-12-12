@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/klippy_theme.dart';
+import '../../core/ui/paper.dart';
 import '../../core/updates/update_check.dart';
 
 /// App-bar action that checks the latest GitHub release and can install it.
@@ -91,15 +93,18 @@ class _CheckUpdatesButtonState extends State<CheckUpdatesButton> {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    return PaperIconButton(
       key: const Key('check-updates'),
       tooltip: 'Check for updates',
       onPressed: _busy ? null : _check,
-      icon: _busy
+      child: _busy
           ? const SizedBox(
               width: 20,
               height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: KlippyColors.ink,
+              ),
             )
           : const Icon(Icons.system_update_alt),
     );

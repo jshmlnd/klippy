@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T00:00:00Z",
+  "title": "Design System: Klippy",
+  "extensions": {
+    "colorMeta": {
+      "cream": { "role": "neutral", "displayName": "Cream Page", "canonical": "#FFF6EE", "tonalRamp": ["#3B3228", "#6B5D4D", "#9C8B76", "#CDBEA9", "#E8DDCE", "#FFF6EE", "#FFF9F3", "#FFFCF9"] },
+      "paper": { "role": "neutral", "displayName": "Print White", "canonical": "#FFFDF8", "tonalRamp": ["#403A31", "#726A5B", "#A19884", "#D0C7B2", "#E9E3D5", "#FFFDF8", "#FFFEFA", "#FFFFFF"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#241C18", "tonalRamp": ["#241C18", "#463A33", "#6A5B51", "#8F7E72", "#B4A69B", "#D7CFC7", "#EDE8E2", "#FAF7F3"] },
+      "vermilion": { "role": "primary", "displayName": "Vermilion Stamp", "canonical": "#E4572E", "tonalRamp": ["#2E0F06", "#6B2414", "#A83820", "#E4572E", "#EE8263", "#F4A68F", "#F9C9BB", "#FDE6DF"] },
+      "kraft": { "role": "secondary", "displayName": "Kraft Tape", "canonical": "#C9A97E", "tonalRamp": ["#3A2C1A", "#6B5232", "#9A7B4F", "#C9A97E", "#D8C0A0", "#E6D6C1", "#F1E8DC", "#FAF5EE"] },
+      "blush": { "role": "tertiary", "displayName": "Blush Paper", "canonical": "#F6C9D4", "tonalRamp": ["#4A1830", "#7A2E45", "#B45C75", "#F6C9D4", "#F9DCE3", "#FCEAEE", "#FEF5F7", "#FFFBFB"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Typewriter Display", "purpose": "App title and screen titles." },
+      "hand": { "displayName": "Hand", "purpose": "Countdown numerals, captions and human asides only." },
+      "body": { "displayName": "Typewriter Body", "purpose": "All prose and dialog copy." },
+      "label": { "displayName": "Stamp Label", "purpose": "Dates, chips, stamps and metadata." }
+    },
+    "shadows": [
+      { "name": "pasted-card", "value": "2px 4px 9px rgba(36,28,24,0.16)", "purpose": "Paper cards and notes pasted onto the page." },
+      { "name": "photo-on-booth", "value": "3px 6px 18px rgba(0,0,0,0.55)", "purpose": "The capture print on the dark booth ground." },
+      { "name": "pressed-control", "value": "1px 3px 6px rgba(36,28,24,0.18)", "purpose": "Buttons and chips at rest; removed while pressed." }
+    ],
+    "motion": [
+      { "name": "page-turn", "value": "cubic-bezier(0.215, 0.61, 0.355, 1) 520ms", "purpose": "Route transitions: the new page swings open from the spine." },
+      { "name": "stamp-press", "value": "cubic-bezier(0.34, 1.56, 0.64, 1) 380ms", "purpose": "Countdown numerals and the saved stamp landing." },
+      { "name": "print-drop", "value": "cubic-bezier(0.34, 1.56, 0.64, 1) 380ms", "purpose": "A shot's mini print dropping into the top row." },
+      { "name": "develop", "value": "cubic-bezier(0.25, 0.46, 0.45, 0.94) 900ms", "purpose": "The strip fading up from a washed print." },
+      { "name": "press", "value": "cubic-bezier(0.4, 0, 0.2, 1) 110ms", "purpose": "Paper buttons scaling to 0.96 under the finger." }
+    ],
+    "breakpoints": [
+      { "name": "compact", "value": "0-599px" },
+      { "name": "medium", "value": "600-839px" },
+      { "name": "expanded", "value": "840px+" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one loud action on a page: the vermilion stamp.",
+      "html": "<button class=\"ds-btn-primary\">Take a strip</button>",
+      "css": ".ds-btn-primary { font-family: 'Courier Prime', monospace; font-size: 15px; font-weight: 700; letter-spacing: 1.2px; color: #241C18; background: #E4572E; border: 1.5px solid rgba(36,28,24,0.85); border-radius: 4px; padding: 16px; box-shadow: 1px 3px 6px rgba(36,28,24,0.18); transition: transform 110ms cubic-bezier(0.4,0,0.2,1), box-shadow 110ms; } .ds-btn-primary:hover { filter: brightness(1.03); } .ds-btn-primary:focus-visible { outline: 2px solid #241C18; outline-offset: 2px; } .ds-btn-primary:active { transform: scale(0.96); box-shadow: none; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action on a print-white ground with the same ink border.",
+      "html": "<button class=\"ds-btn-ghost\">Retake</button>",
+      "css": ".ds-btn-ghost { font-family: 'Courier Prime', monospace; font-size: 15px; font-weight: 700; letter-spacing: 1.2px; color: #241C18; background: #FFFDF8; border: 1.5px solid rgba(36,28,24,0.85); border-radius: 4px; padding: 16px; box-shadow: 1px 3px 6px rgba(36,28,24,0.18); transition: transform 110ms; } .ds-btn-ghost:hover { background: #FFF6EE; } .ds-btn-ghost:focus-visible { outline: 2px solid #241C18; outline-offset: 2px; } .ds-btn-ghost:active { transform: scale(0.96); box-shadow: none; }"
+    },
+    {
+      "name": "Stamp Label",
+      "kind": "chip",
+      "refersTo": "stamp-label",
+      "description": "Uppercase typewriter inside a rule: the app's rubber stamp.",
+      "html": "<span class=\"ds-stamp\">14.03.26 · LA PLAYA</span>",
+      "css": ".ds-stamp { display: inline-block; font-family: 'Courier Prime', monospace; font-size: 12px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: #241C18; border: 1.6px solid #241C18; border-radius: 2px; padding: 5px 10px; background: #FFF6EE; }"
+    },
+    {
+      "name": "Place Field",
+      "kind": "input",
+      "description": "A handwritten value on a typewriter underlined line.",
+      "html": "<label class=\"ds-field\"><span>Place</span><input value=\"La Playa\" /></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 2px; font-family: 'Courier Prime', monospace; } .ds-field span { font-size: 12px; letter-spacing: 2px; color: rgba(36,28,24,0.7); } .ds-field input { font-family: 'Caveat', cursive; font-size: 26px; color: #241C18; background: transparent; border: 0; border-bottom: 1.5px solid rgba(36,28,24,0.35); padding: 2px 0; } .ds-field input:focus { outline: none; border-bottom: 2px solid #E4572E; }"
+    },
+    {
+      "name": "Paper Dock",
+      "kind": "nav",
+      "description": "The cream control sheet over the booth, rounded at the top.",
+      "html": "<div class=\"ds-dock\"><button class=\"ds-chip is-selected\">2x6&quot; 4-photos</button><button class=\"ds-chip\">2x6&quot; 3-photos</button><span class=\"ds-dock-spacer\"></span><button class=\"ds-seal\"></button></div>",
+      "css": ".ds-dock { display: flex; align-items: center; gap: 8px; background: #FFF6EE; border-radius: 20px 20px 0 0; padding: 12px 16px; box-shadow: 0 -3px 16px rgba(0,0,0,0.5); } .ds-chip { font-family: 'Courier Prime', monospace; font-size: 12px; color: #241C18; background: transparent; border: 1px solid rgba(36,28,24,0.35); border-radius: 3px; padding: 6px 10px; } .ds-chip.is-selected { background: #241C18; color: #FFF6EE; border-color: #241C18; } .ds-dock-spacer { flex: 1; } .ds-seal { width: 44px; height: 44px; border-radius: 50%; background: #E4572E; border: 2px solid #241C18; box-shadow: 1px 3px 6px rgba(36,28,24,0.35); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Keepsake Album",
+    "overview": "Klippy is a couple's paper album, not a camera utility. Every screen is a page: the home page is the album cover, the capture screen is a photo taped into the book, the result is the strip pasted in with corners and captioned in ink. The interface is warm, intimate and a little cheeky, and it never pretends to be a technical instrument. The system is built from two voices and one material: Courier Prime for what the app says, Caveat for what the people feel, and paper on paper for everything else.",
+    "keyCharacteristics": [
+      "Paper objects, not floating surfaces: corners, tape, stamps, perforations.",
+      "Ink on cream, one vermilion stamp that always means press this or this is live.",
+      "Typewriter for what the app says, handwriting for what the people feel.",
+      "Depth from offset paper shadows, never from glow.",
+      "Motion is physical: pages turn, prints drop, stamps press, photos develop."
+    ],
+    "rules": [
+      { "name": "The Ink-Not-Grey Rule", "body": "Secondary text is ink at reduced alpha, never neutral grey. A grey on this page belongs to no material.", "section": "colors" },
+      { "name": "The Red Means Press Rule", "body": "Vermilion appears only on something actionable, selected or freshly marked. If it is decoration, it is wrong.", "section": "colors" },
+      { "name": "The One Hand Rule", "body": "Caveat is only for the live moment and the human aside. Every control, label and date is Courier Prime.", "section": "typography" },
+      { "name": "The Paste-It Rule", "body": "If an element is not the page itself, it is pasted onto the page: it gets a paper edge and a shadow. Nothing floats.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep every text colour in the ink family, varying alpha before hue.",
+      "Do reserve vermilion for the action, the live selection and the mark it leaves.",
+      "Do use Caveat only for countdown numerals and human captions.",
+      "Do give every pasted element a paper edge and a downward shadow.",
+      "Do keep touch targets at least 48×48 dp and the countdown readable from metres away."
+    ],
+    "donts": [
+      "Don't introduce a third typeface or a system display face.",
+      "Don't use grey for secondary text; it belongs to no material here.",
+      "Don't add glow, gradient text or glass; paper does not shine.",
+      "Don't use hard, zero-blur offset shadows; the world is printed paper, not neobrutalism.",
+      "Don't decorate with vermilion; if it is red, it is pressable, selected or a fresh mark."
+    ]
+  }
+}

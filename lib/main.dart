@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/strip/canvas_strip_composer.dart';
+import 'core/theme/klippy_theme.dart';
 import 'features/home/home_screen.dart';
 
 Future<void> main() async {
@@ -16,9 +17,7 @@ class PhotoboothApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Klippy',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.black),
-      ),
+      theme: klippyTheme(),
       home: const HomeScreen(),
     );
   }
