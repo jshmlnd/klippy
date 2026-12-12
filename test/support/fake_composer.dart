@@ -8,6 +8,7 @@ import 'package:photobooth_app/core/strip/strip_frame.dart';
 class FakeComposer implements StripComposer {
   int composeCount = 0;
   bool lastMirror = false;
+  Object? failOnCompose;
   final List<StripFrame> renderedFrames = [];
   final List<String> renderedCaptions = [];
 
@@ -16,6 +17,8 @@ class FakeComposer implements StripComposer {
       {required List<Uint8List> shots, required bool mirror}) async {
     composeCount++;
     lastMirror = mirror;
+    final failure = failOnCompose;
+    if (failure != null) throw failure;
     return StripDraft(masterJpg: Uint8List(0), thumbJpg: Uint8List(0));
   }
 

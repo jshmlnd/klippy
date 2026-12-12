@@ -103,4 +103,42 @@ void main() {
     expect(find.text('camera again'), findsOneWidget);
     expect(find.byType(ResultScreen), findsNothing);
   });
+
+  testWidgets('Retake without a builder pops back to the screen below',
+      (tester) async {
+    final draft = StripDraft(
+      masterJpg: photoLikeJpg(120, 160, 1),
+      thumbJpg: photoLikeJpg(30, 40, 2),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ResultScreen(
+                    draft: draft,
+                    composer: composer,
+                    saver: saver,
+                    prefs: prefs,
+                  ),
+                ),
+              ),
+              child: const Text('camera'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('camera'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ResultScreen), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('retake')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ResultScreen), findsNothing);
+    expect(find.text('camera'), findsOneWidget);
+  });
 }

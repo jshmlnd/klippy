@@ -3,13 +3,11 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/camera/plugin_camera_service.dart';
 import '../../core/gallery/gallery_saver.dart';
 import '../../core/prefs/app_prefs.dart';
 import '../../core/strip/caption.dart';
 import '../../core/strip/strip_composer.dart';
 import '../../core/strip/strip_frame.dart';
-import '../capture/camera_screen.dart';
 
 /// The framed strip, its caption and the way into the gallery.
 class ResultScreen extends StatefulWidget {
@@ -132,16 +130,15 @@ class _ResultScreenState extends State<ResultScreen> {
   }
 
   void _retake() {
+    final retakeBuilder = widget.retakeBuilder;
+    if (retakeBuilder == null) {
+      // Popping lets the camera screen below resume and reopen its own
+      // session instead of holding a second one.
+      Navigator.of(context).pop();
+      return;
+    }
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            widget.retakeBuilder?.call() ??
-            CameraScreen(
-              camera: PluginCameraService(),
-              composer: widget.composer,
-              prefs: widget.prefs,
-            ),
-      ),
+      MaterialPageRoute<void>(builder: (_) => retakeBuilder()),
     );
   }
 

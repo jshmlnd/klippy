@@ -115,6 +115,9 @@ class CaptureController extends ChangeNotifier {
 
   @override
   void dispose() {
+    // Abandon any pending shot so its continuation cannot touch a disposed
+    // notifier or start another countdown.
+    _run++;
     _timer?.cancel();
     super.dispose();
   }

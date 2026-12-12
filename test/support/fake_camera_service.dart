@@ -11,6 +11,7 @@ import 'fake_shots.dart';
 class FakeCameraService implements CameraService {
   int initializeCount = 0;
   int takeCount = 0;
+  int disposeCount = 0;
 
   @override
   bool isFront = false;
@@ -20,6 +21,7 @@ class FakeCameraService implements CameraService {
 
   Object? failOnTake;
   Object? failOnInitialize;
+  Object? failOnFlip;
   Completer<Uint8List>? pendingPicture;
 
   @override
@@ -48,9 +50,13 @@ class FakeCameraService implements CameraService {
 
   @override
   Future<void> flip() async {
+    final failure = failOnFlip;
+    if (failure != null) throw failure;
     isFront = !isFront;
   }
 
   @override
-  Future<void> dispose() async {}
+  Future<void> dispose() async {
+    disposeCount++;
+  }
 }

@@ -101,6 +101,27 @@ void main() {
     });
   });
 
+  test('dispose while a picture is pending drops it and stops the sequence',
+      () {
+    fakeAsync((async) {
+      final camera = FakeCameraService();
+      final pending = Completer<Uint8List>();
+      camera.pendingPicture = pending;
+      final controller = CaptureController(camera: camera, delaySeconds: 5);
+      controller.start();
+      async.elapse(const Duration(seconds: 5));
+      expect(controller.phase, CapturePhase.shooting);
+
+      controller.dispose();
+      pending.complete(Uint8List.fromList([1]));
+      async.flushMicrotasks();
+
+      expect(controller.shots, isEmpty);
+      async.elapse(const Duration(seconds: 30));
+      expect(camera.takeCount, 1);
+    });
+  });
+
   test('start is ignored while a sequence is running', () {
     fakeAsync((async) {
       final camera = FakeCameraService();

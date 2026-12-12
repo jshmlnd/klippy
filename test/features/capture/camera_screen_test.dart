@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:photobooth_app/core/prefs/app_prefs.dart';
 import 'package:photobooth_app/core/strip/strip_composer.dart';
 import 'package:photobooth_app/features/capture/camera_screen.dart';
+import 'package:photobooth_app/features/result/result_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/fake_camera_service.dart';
@@ -25,6 +26,7 @@ void main() {
   Future<void> pumpCameraScreen(
     WidgetTester tester, {
     FakeCameraService? cameraService,
+    bool handOffStrip = true,
   }) async {
     camera = cameraService ?? FakeCameraService();
     await tester.pumpWidget(
@@ -33,7 +35,7 @@ void main() {
           camera: camera,
           composer: composer,
           prefs: prefs,
-          onStripReady: (draft) => received = draft,
+          onStripReady: handOffStrip ? (draft) => received = draft : null,
         ),
       ),
     );
@@ -102,6 +104,79 @@ void main() {
     expect(composer.composeCount, 1);
     expect(composer.lastMirror, isFalse);
     expect(received, isNotNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the front camera preview is mirrored horizontally only',
+      (tester) async {
+    final camera = FakeCameraService()..isFront = true;
+    await pumpCameraScreen(tester, cameraService: camera);
+
+    final transform = tester.widget<Transform>(
+      find.descendant(
+        of: find.byType(AspectRatio),
+        matching: find.byType(Transform),
+      ),
+    );
+    expect(transform.transform.entry(0, 0), -1);
+    expect(transform.transform.entry(1, 1), 1);
+  });
+
+  testWidgets('a failed camera flip shows the camera panel instead of crashing',
+      (tester) async {
+    final camera = FakeCameraService()..failOnFlip = StateError('flip failed');
+    await pumpCameraScreen(tester, cameraService: camera);
+
+    await tester.tap(find.byKey(const Key('flip')));
+    await tester.pump();
+
+    expect(find.textContaining('Camera access is off'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a failed compose clears the overlay and returns to the shutter',
+      (tester) async {
+    composer.failOnCompose = StateError('compose failed');
+    await pumpCameraScreen(tester);
+    await tester.tap(find.byKey(const Key('delay-5')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('shutter')));
+
+    for (var i = 0; i < 14; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pump();
+
+    expect(composer.composeCount, 1);
+    expect(find.text('Developing…'), findsNothing);
+    expect(find.byKey(const Key('shutter')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('retake from the result screen reuses this camera session',
+      (tester) async {
+    await pumpCameraScreen(tester, handOffStrip: false);
+    await tester.tap(find.byKey(const Key('delay-5')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('shutter')));
+
+    for (var i = 0; i < 14; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ResultScreen), findsOneWidget);
+    expect(camera.disposeCount, 1);
+
+    await tester.tap(find.byKey(const Key('retake')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ResultScreen), findsNothing);
+    expect(find.byType(CameraScreen), findsOneWidget);
+    expect(camera.initializeCount, 2);
+    expect(find.byKey(const Key('shutter')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

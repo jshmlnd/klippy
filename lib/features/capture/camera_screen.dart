@@ -38,6 +38,7 @@ class _CameraScreenState extends State<CameraScreen>
   Object? _cameraError;
   bool _developing = false;
   bool _handled = false;
+  bool _flipping = false;
   bool _flash = false;
   Timer? _flashTimer;
   int _lastShots = 0;
@@ -104,16 +105,28 @@ class _CameraScreenState extends State<CameraScreen>
 
   Future<void> _finish() async {
     setState(() => _developing = true);
-    final draft = await widget.composer.compose(
-      shots: _controller.shots,
-      mirror: widget.camera.isFront,
-    );
+    final StripDraft draft;
+    try {
+      draft = await widget.composer.compose(
+        shots: _controller.shots,
+        mirror: widget.camera.isFront,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _developing = false);
+      _restart();
+      return;
+    }
     if (!mounted) return;
     setState(() => _developing = false);
     final onStripReady = widget.onStripReady;
     if (onStripReady != null) {
       onStripReady(draft);
     } else {
+      // Release the camera while the result screen is on top; it reopens
+      // when the user comes back.
+      await widget.camera.dispose().catchError((Object _) {});
+      if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => ResultScreen(
@@ -127,6 +140,7 @@ class _CameraScreenState extends State<CameraScreen>
     }
     if (!mounted) return;
     _restart();
+    if (onStripReady == null) await _init();
   }
 
   /// The controller has no reset once a session ended, so a fresh one starts
@@ -141,7 +155,16 @@ class _CameraScreenState extends State<CameraScreen>
   }
 
   Future<void> _flip() async {
-    await widget.camera.flip();
+    if (_flipping) return;
+    _flipping = true;
+    try {
+      await widget.camera.flip();
+    } catch (error) {
+      if (mounted) setState(() => _cameraError = error);
+      return;
+    } finally {
+      _flipping = false;
+    }
     if (!mounted) return;
     setState(() {});
   }
@@ -220,8 +243,8 @@ class _CameraScreenState extends State<CameraScreen>
     return Center(
       child: AspectRatio(
         aspectRatio: aspect,
-        child: Transform.scale(
-          scale: widget.camera.isFront ? -1 : 1,
+        child: Transform.flip(
+          flipX: widget.camera.isFront,
           child: widget.camera.buildPreview(),
         ),
       ),
