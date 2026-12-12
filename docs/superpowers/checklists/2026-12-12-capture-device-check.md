@@ -10,5 +10,5 @@ Run on a real Android phone with the debug APK.
 - [ ] 6. Front camera: the viewfinder looks like a mirror, and the strip matches it. If the viewfinder is already mirrored by the plugin, remove the `Transform.scale` in `camera_screen.dart` and note it here.
 - [ ] 7. Low light: the strip is usable in a dim room.
 - [ ] 8. Frames: all four render, and the caption shows the date and place.
-- [ ] 9. Save: the strip appears in the gallery under Photobooth, and its file is under 2 MB.
+- [ ] 9. Save: the strip appears in the gallery under Klippy, and its file is under 2 MB.
 - [ ] 10. Retake: it goes back to the camera with the same delay.

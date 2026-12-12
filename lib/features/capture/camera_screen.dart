@@ -501,7 +501,7 @@ class _CameraScreenState extends State<CameraScreen>
               children: [
                 const Text(
                   'Camera access is off. Turn it on in Settings > Apps > '
-                  'Photobooth > Permissions, then try again.',
+                  'Klippy > Permissions, then try again.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.white, fontSize: 16),
                 ),

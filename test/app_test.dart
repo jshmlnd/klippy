@@ -6,7 +6,7 @@ void main() {
     await tester.pumpWidget(const PhotoboothApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Photobooth'), findsOneWidget);
+    expect(find.text('Klippy'), findsOneWidget);
     expect(find.text('Take a strip'), findsOneWidget);
   });
 }

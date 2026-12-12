@@ -12,7 +12,7 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Photobooth')),
+      appBar: AppBar(title: const Text('Klippy')),
       body: Center(
         child: FilledButton(
           onPressed: () => Navigator.of(context).push(

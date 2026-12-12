@@ -15,7 +15,7 @@ class PluginGallerySaver implements GallerySaver {
       jpg,
       quality: 100,
       fileName: stripFileName(date, place),
-      albumPath: 'Photobooth',
+      albumPath: 'Klippy',
       skipIfExists: false,
     );
     if (!result.isSuccess) {

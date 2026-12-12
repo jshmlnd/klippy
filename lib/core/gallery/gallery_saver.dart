@@ -10,12 +10,12 @@ abstract class GallerySaver {
       {required DateTime date, required String place});
 }
 
-/// `Photobooth_yyyy-MM-dd[_Place].jpg`, place reduced to at most 28
+/// `Klippy_yyyy-MM-dd[_Place].jpg`, place reduced to at most 28
 /// letters, digits or underscores.
 String stripFileName(DateTime date, String place) {
   final day = date.day.toString().padLeft(2, '0');
   final month = date.month.toString().padLeft(2, '0');
-  final base = 'Photobooth_${date.year}-$month-$day';
+  final base = 'Klippy_${date.year}-$month-$day';
   final cleaned = place
       .replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_')
       .replaceAll(RegExp(r'^_+|_+$'), '');

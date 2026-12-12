@@ -77,7 +77,7 @@ void main() {
     await tester.tap(find.byKey(const Key('save')));
     await tester.pumpAndSettle();
 
-    expect(saver.fileNames, ['Photobooth_2026-03-14_La_Playa.jpg']);
+    expect(saver.fileNames, ['Klippy_2026-03-14_La_Playa.jpg']);
     expect(find.text('Saved to your photos'), findsOneWidget);
   });
 
