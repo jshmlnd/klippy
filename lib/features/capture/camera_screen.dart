@@ -301,16 +301,11 @@ class _CameraScreenState extends State<CameraScreen>
     const margin = 16.0;
     final maxWidth = (size.width - margin * 2).clamp(0.0, double.infinity);
     final maxHeight = (size.height - margin * 2).clamp(0.0, double.infinity);
-    var width = maxWidth;
-    var height = width * 3 / 4;
-    if (height > maxHeight) {
-      height = maxHeight;
-      width = height * 4 / 3;
-    }
+    final side = maxWidth < maxHeight ? maxWidth : maxHeight;
     return Rect.fromCenter(
       center: Offset(size.width / 2, size.height / 2),
-      width: width,
-      height: height,
+      width: side,
+      height: side,
     );
   }
 

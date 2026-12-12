@@ -76,7 +76,7 @@ void main() {
 
     final thumb = img.decodeJpg(draft.thumbJpg)!;
     expect(thumb.width, 300);
-    expect(thumb.height, 868);
+    expect(thumb.height, 869);
   });
 
   test('mirroring flips each shot left to right', () async {

@@ -202,7 +202,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('the capture guide is 4:3 in portrait', (tester) async {
+  testWidgets('the capture guide is square in portrait', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.reset);
@@ -210,7 +210,7 @@ void main() {
 
     final guide = tester.getSize(find.byKey(const Key('capture-guide')));
 
-    expect(guide.width / guide.height, closeTo(4 / 3, 0.01));
+    expect(guide.width / guide.height, closeTo(1, 0.01));
   });
 
   testWidgets('landscape still shows the shutter, the delay choices and the countdown',

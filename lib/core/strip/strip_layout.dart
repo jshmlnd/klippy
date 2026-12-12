@@ -36,34 +36,19 @@ class StripLayout {
     final photosBottom = h - captionHeight;
     final count = preset.photoCount;
 
-    final photoRects = <Rect>[];
-    if (count == 1) {
-      // A single photo keeps its 4:3 shape, centred, so nothing is cropped
-      // away on a 4x6 sheet.
-      var pw = photoWidth;
-      var ph = (pw * 3 / 4).round();
-      final area = photosBottom - photosTop;
-      if (ph > area) {
-        ph = area;
-        pw = (ph * 4 / 3).round();
-      }
-      photoRects.add(Rect.fromLTWH(
-        ((w - pw) / 2).roundToDouble(),
-        (photosTop + (area - ph) / 2).roundToDouble(),
-        pw.toDouble(),
-        ph.toDouble(),
-      ));
-    } else {
-      final slotHeight = (photosBottom - photosTop - (count - 1) * gap) ~/ count;
-      for (var i = 0; i < count; i++) {
-        photoRects.add(Rect.fromLTWH(
-          side.toDouble(),
-          (photosTop + i * (slotHeight + gap)).toDouble(),
-          photoWidth.toDouble(),
-          slotHeight.toDouble(),
-        ));
-      }
-    }
+    // Square photos: the slot is as wide as the column allows, capped by the
+    // height left for each one, and the block is centred in the photo area.
+    final area = photosBottom - photosTop;
+    final available = area - (count - 1) * gap;
+    final slot = photoWidth < available ~/ count ? photoWidth : available ~/ count;
+    final blockHeight = count * slot + (count - 1) * gap;
+    final firstTop = photosTop + ((area - blockHeight) / 2).round();
+    final left = ((w - slot) / 2).roundToDouble();
+    final photoRects = [
+      for (var i = 0; i < count; i++)
+        Rect.fromLTWH(left, (firstTop + i * (slot + gap)).toDouble(),
+            slot.toDouble(), slot.toDouble()),
+    ];
 
     final lastBottom = photoRects.isEmpty ? photosTop : photoRects.last.bottom;
     return StripLayout(
@@ -79,7 +64,7 @@ class StripLayout {
 }
 
 /// The largest centred rect of [aspect] that fits inside [source].
-Rect centerCrop(Size source, {double aspect = 4 / 3}) {
+Rect centerCrop(Size source, {double aspect = 1}) {
   final width = source.width;
   final height = source.height;
   if (width / height > aspect) {
