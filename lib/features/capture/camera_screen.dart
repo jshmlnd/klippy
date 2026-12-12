@@ -10,6 +10,7 @@ import '../../core/camera/camera_service.dart';
 import '../../core/gallery/plugin_gallery_saver.dart';
 import '../../core/prefs/app_prefs.dart';
 import '../../core/strip/strip_composer.dart';
+import '../../core/strip/strip_layout.dart';
 import '../../core/strip/strip_preset.dart';
 import '../../core/theme/klippy_theme.dart';
 import '../../core/ui/page_turn_route.dart';
@@ -339,11 +340,15 @@ class _CameraScreenState extends State<CameraScreen>
     const margin = 16.0;
     final maxWidth = (size.width - margin * 2).clamp(0.0, double.infinity);
     final maxHeight = (size.height - margin * 2).clamp(0.0, double.infinity);
-    final side = maxWidth < maxHeight ? maxWidth : maxHeight;
+    // The shape of one photo on the chosen strip, so what is inside the guide
+    // is what gets printed.
+    final aspect =
+        StripLayout.forPreset(_preset).photoRects.first.size.aspectRatio;
+    final width = math.min(maxWidth, maxHeight * aspect);
     return Rect.fromCenter(
       center: Offset(size.width / 2, size.height / 2),
-      width: side,
-      height: side,
+      width: width,
+      height: width / aspect,
     );
   }
 

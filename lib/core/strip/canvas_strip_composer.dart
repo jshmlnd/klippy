@@ -174,7 +174,7 @@ class CanvasStripComposer implements StripComposer {
       textDirection: ui.TextDirection.ltr,
       maxLines: 1,
       ellipsis: '…',
-    )..layout(maxWidth: rect.width);
+    )..layout(minWidth: rect.width, maxWidth: rect.width);
     painter.paint(
         canvas, ui.Offset(rect.left, rect.top + (rect.height - painter.height) / 2));
     painter.dispose();

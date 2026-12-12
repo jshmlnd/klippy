@@ -6,7 +6,7 @@ import 'package:photobooth_app/core/strip/strip_preset.dart';
 
 void main() {
   group('StripLayout', () {
-    test('2x6 4-photo: four square photos and a caption on 2:6 paper', () {
+    test('2x6 4-photo: four 3:2 photos and a caption on 2:6 paper', () {
       final layout = StripLayout.forPreset(StripPreset.twoBySixFour);
 
       expect(layout.width, 1200);
@@ -14,38 +14,38 @@ void main() {
       // 2:6 exactly, so a strip prints edge to edge on 2x6 paper.
       expect(layout.width * 3, layout.height);
       expect(layout.photoRects, hasLength(4));
-      expect(layout.photoRects.first, const Rect.fromLTWH(240, 60, 720, 720));
+      expect(layout.photoRects.first, const Rect.fromLTWH(60, 60, 1080, 720));
       expect(layout.photoRects[1].top, 820);
       expect(layout.photoRects.last.bottom, 3060);
       expect(layout.captionRect, const Rect.fromLTWH(60, 3060, 1080, 540));
     });
 
-    test('2x6 3-photo: three square photos fill the same paper', () {
+    test('2x6 3-photo: three photos fill the same paper', () {
       final layout = StripLayout.forPreset(StripPreset.twoBySixThree);
 
       expect(layout.width, 1200);
       expect(layout.height, 3600);
       expect(layout.photoRects, hasLength(3));
-      expect(layout.photoRects.first, const Rect.fromLTWH(114, 61, 973, 973));
-      expect(layout.photoRects.last.bottom, 3060);
+      expect(layout.photoRects.first, const Rect.fromLTWH(60, 60, 1080, 973));
+      expect(layout.photoRects.last.bottom, 3059);
     });
 
-    test('4x6 portrait: one square photo centred on a 2:3 sheet', () {
+    test('4x6 portrait: one photo fills a 2:3 sheet', () {
       final layout = StripLayout.forPreset(StripPreset.fourBySixPortrait);
 
       expect(layout.width, 2400);
       expect(layout.height, 3600);
-      expect(layout.photoRects.single, const Rect.fromLTWH(120, 510, 2160, 2160));
+      expect(layout.photoRects.single, const Rect.fromLTWH(120, 120, 2160, 2940));
       expect(layout.captionRect, const Rect.fromLTWH(120, 3060, 2160, 540));
     });
 
-    test('4x6 landscape: one square photo centred on a 3:2 sheet', () {
+    test('4x6 landscape: one photo fills a 3:2 sheet', () {
       final layout = StripLayout.forPreset(StripPreset.fourBySixLandscape);
 
       expect(layout.width, 3600);
       expect(layout.height, 2400);
       expect(
-          layout.photoRects.single, const Rect.fromLTWH(840, 120, 1920, 1920));
+          layout.photoRects.single, const Rect.fromLTWH(120, 120, 3360, 1920));
     });
 
     test('the master keeps the framed photo slots and has no caption', () {
@@ -62,7 +62,7 @@ void main() {
       final layout = StripLayout.forPreset(StripPreset.twoBySixFour,
           width: 300, withCaption: false);
 
-      expect(layout.photoRects.first, const Rect.fromLTWH(60, 15, 180, 180));
+      expect(layout.photoRects.first, const Rect.fromLTWH(15, 15, 270, 180));
       expect(layout.height, 780);
     });
   });

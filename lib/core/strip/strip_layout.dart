@@ -34,25 +34,23 @@ class StripLayout {
     final captionHeight = (h * 0.15).round();
 
     final photoWidth = w - 2 * side;
-    final photosTop = top;
     final photosBottom = h - captionHeight;
     final count = preset.photoCount;
 
-    // Square photos: the slot is as wide as the column allows, capped by the
-    // height left for each one, and the block is centred in the photo area.
-    final area = photosBottom - photosTop;
-    final available = area - (count - 1) * gap;
-    final slot = photoWidth < available ~/ count ? photoWidth : available ~/ count;
-    final blockHeight = count * slot + (count - 1) * gap;
-    final firstTop = photosTop + ((area - blockHeight) / 2).round();
-    final left = ((w - slot) / 2).roundToDouble();
+    // Photos run the full column, with the same margin at the sides and top,
+    // and share whatever height the caption leaves. So their shape follows the
+    // preset (3:2 on a 4-shot strip); the capture guide reads it from here.
+    final photoHeight = (photosBottom - top - (count - 1) * gap) ~/ count;
     final photoRects = [
       for (var i = 0; i < count; i++)
-        Rect.fromLTWH(left, (firstTop + i * (slot + gap)).toDouble(),
-            slot.toDouble(), slot.toDouble()),
+        Rect.fromLTWH(
+            side.toDouble(),
+            (top + i * (photoHeight + gap)).toDouble(),
+            photoWidth.toDouble(),
+            photoHeight.toDouble()),
     ];
 
-    final lastBottom = photoRects.isEmpty ? photosTop : photoRects.last.bottom;
+    final lastBottom = photoRects.isEmpty ? top : photoRects.last.bottom;
     return StripLayout(
       width: w,
       height: withCaption ? h : lastBottom.round() + top,
