@@ -117,7 +117,11 @@ class CanvasStripComposer implements StripComposer {
         canvas.translate(target.left + target.right, 0);
         canvas.scale(-1, 1);
       }
-      canvas.drawImageRect(image, source, target, ui.Paint());
+      canvas.drawImageRect(
+          image,
+          source,
+          target,
+          ui.Paint()..filterQuality = ui.FilterQuality.medium);
       canvas.restore();
     }
     return recorder.endRecording();

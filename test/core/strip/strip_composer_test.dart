@@ -33,6 +33,24 @@ List<Uint8List> fourShots() => [
       solidJpg(1920, 1440, yellow),
     ];
 
+/// A 4 px black-and-white checkerboard: fine detail that only survives a
+/// downscale if neighbouring pixels are averaged instead of point-sampled.
+Uint8List checkerboardJpg(int width, int height) {
+  final bytes = Uint8List(width * height * 3);
+  var i = 0;
+  for (var y = 0; y < height; y++) {
+    for (var x = 0; x < width; x++) {
+      final value = ((x ~/ 4) + (y ~/ 4)).isEven ? 255 : 0;
+      bytes[i++] = value;
+      bytes[i++] = value;
+      bytes[i++] = value;
+    }
+  }
+  final image = img.Image.fromBytes(
+      width: width, height: height, bytes: bytes.buffer, numChannels: 3);
+  return Uint8List.fromList(img.encodeJpg(image));
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(loadCaptionFont);
@@ -129,6 +147,27 @@ void main() {
         masterJpg: draft.masterJpg,
         frame: StripFrame.kraft,
         caption: '14.03.26 · CAFÉ ☕');
+  });
+
+  test('downscaled shots are averaged, not point-sampled', () async {
+    final shot = checkerboardJpg(1920, 1440);
+
+    final draft =
+        await const CanvasStripComposer().compose(shots: [shot, shot, shot, shot], mirror: false);
+
+    final thumb = img.decodeJpg(draft.thumbJpg)!;
+    final rect = StripLayout.forWidth(300, withCaption: false).photoRects.first;
+    var mid = 0;
+    var total = 0;
+    for (var y = rect.top.round() + 20; y < rect.bottom.round() - 20; y++) {
+      for (var x = rect.left.round() + 20; x < rect.right.round() - 20; x++) {
+        final pixel = thumb.getPixel(x, y);
+        final value = (pixel.r + pixel.g + pixel.b) / 3;
+        if (value > 85 && value < 170) mid++;
+        total++;
+      }
+    }
+    expect(mid / total, greaterThan(0.5));
   });
 
   test('the master stays under 1 MB with photo-like 1080p shots', () async {
