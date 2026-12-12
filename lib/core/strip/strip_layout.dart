@@ -4,7 +4,7 @@ const int _baseWidth = 1200;
 const int _sideMargin = 60;
 const int _topMargin = 60;
 const int _gap = 40;
-const int _captionHeight = 200;
+const int _captionHeight = 180; // keeps the framed strip exactly 2:6, i.e. 2x6 paper
 const int _photoCount = 4;
 
 class StripLayout {

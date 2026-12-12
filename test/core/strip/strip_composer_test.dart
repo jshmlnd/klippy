@@ -110,7 +110,7 @@ void main() {
         caption: '14.03.26 · LA PLAYA');
 
     expect(framed.width, 1200);
-    expect(framed.height, 3620);
+    expect(framed.height, 3600);
     final bytes = (await framed.toByteData(format: ImageByteFormat.rawRgba))!
         .buffer
         .asUint8List();
@@ -118,7 +118,7 @@ void main() {
     expect(bytes[1], 17);
     expect(bytes[2], 17);
     var ink = 0; // caption-coloured pixels inside the caption area
-    for (var y = 3420; y < 3620; y++) {
+    for (var y = 3420; y < 3600; y++) {
       for (var x = 60; x < 1140; x++) {
         final i = (y * 1200 + x) * 4;
         if (bytes[i] > 200 && bytes[i + 1] > 200 && bytes[i + 2] > 200) ink++;
@@ -136,7 +136,7 @@ void main() {
 
     final decoded = img.decodeJpg(jpg)!;
     expect(decoded.width, 1200);
-    expect(decoded.height, 3620);
+    expect(decoded.height, 3600);
   });
 
   test('a caption with an accent and an emoji renders', () async {

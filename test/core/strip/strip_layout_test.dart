@@ -9,12 +9,14 @@ void main() {
       final layout = StripLayout.forWidth(1200, withCaption: true);
 
       expect(layout.width, 1200);
-      expect(layout.height, 3620);
+      expect(layout.height, 3600);
+      // 2:6 exactly, so a strip prints edge to edge on 2x6 paper.
+      expect(layout.width * 3, layout.height);
       expect(layout.photoRects, hasLength(4));
       expect(layout.photoRects.first, const Rect.fromLTWH(60, 60, 1080, 810));
       expect(layout.photoRects[1].top, 910);
       expect(layout.photoRects.last.bottom, 3420);
-      expect(layout.captionRect, const Rect.fromLTWH(60, 3420, 1080, 200));
+      expect(layout.captionRect, const Rect.fromLTWH(60, 3420, 1080, 180));
     });
 
     test('the master has no caption area', () {
@@ -29,7 +31,7 @@ void main() {
       final layout = StripLayout.forWidth(300, withCaption: true);
 
       expect(layout.photoRects.first, const Rect.fromLTWH(15, 15, 270, 203));
-      expect(layout.height, 907);
+      expect(layout.height, 902);
     });
   });
 
