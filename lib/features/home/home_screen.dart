@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/camera/plugin_camera_service.dart';
+import '../../core/camera/device_camera.dart';
 import '../../core/prefs/app_prefs.dart';
 import '../../core/strip/canvas_strip_composer.dart';
 import '../../core/theme/klippy_theme.dart';
@@ -19,7 +19,7 @@ class HomeScreen extends StatelessWidget {
     Navigator.of(context).push(
       PageTurnRoute<void>(
         builder: (_) => CameraScreen(
-          camera: PluginCameraService(),
+          camera: deviceCamera(),
           composer: const CanvasStripComposer(),
           prefs: AppPrefs(),
         ),

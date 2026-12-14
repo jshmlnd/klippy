@@ -89,7 +89,8 @@ class _CameraScreenState extends State<CameraScreen>
     try {
       await widget.camera.initialize();
       if (!mounted) return;
-      if (_cameraError != null) setState(() => _cameraError = null);
+      // Always redraw: the preview only exists once the camera is ready.
+      setState(() => _cameraError = null);
     } catch (error) {
       if (!mounted) return;
       setState(() => _cameraError = error);
@@ -125,7 +126,7 @@ class _CameraScreenState extends State<CameraScreen>
     try {
       draft = await widget.composer.compose(
         shots: _controller.shots,
-        mirror: _mirrored,
+        mirror: widget.camera.isFront,
         preset: _preset,
       );
     } catch (_) {
@@ -263,9 +264,6 @@ class _CameraScreenState extends State<CameraScreen>
     );
   }
 
-  /// The web camera already mirrors its own preview and shots.
-  bool get _mirrored => widget.camera.isFront && !kIsWeb;
-
   Widget _preview(bool isPortrait) {
     // A browser reports the video as it is shown; a phone reports the sensor.
     final aspect = isPortrait && !kIsWeb
@@ -294,7 +292,7 @@ class _CameraScreenState extends State<CameraScreen>
                 child: AspectRatio(
                   aspectRatio: aspect,
                   child: Transform.flip(
-                    flipX: _mirrored,
+                    flipX: widget.camera.isFront,
                     child: widget.camera.buildPreview(),
                   ),
                 ),
@@ -488,24 +486,25 @@ class _CameraScreenState extends State<CameraScreen>
               else if (_controller.phase == CapturePhase.failed)
                 _failedControls()
               else ...[
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       for (final preset in StripPreset.values)
-                        _presetButton(preset),
+                        Expanded(child: _presetButton(preset)),
                     ],
                   ),
                 ),
                 const SizedBox(height: 8),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  children: [
-                    for (final seconds in CaptureController.delayChoices)
-                      _delayButton(seconds),
-                  ],
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 400),
+                  child: Row(
+                    spacing: 8,
+                    children: [
+                      for (final seconds in CaptureController.delayChoices)
+                        Expanded(child: _delayButton(seconds)),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 12),
                 _shutter(),
@@ -536,34 +535,59 @@ class _CameraScreenState extends State<CameraScreen>
     );
   }
 
+  /// The paper itself, drawn to shape with its photo slots, over a short name.
   Widget _presetButton(StripPreset preset) {
     final selected = _preset == preset;
-    return GestureDetector(
-      key: Key('layout-${preset.name}'),
+    final name = switch (preset) {
+      StripPreset.twoBySixThree => '3 shots',
+      StripPreset.twoBySixFour => '4 shots',
+      StripPreset.fourBySixPortrait => 'Portrait',
+      StripPreset.fourBySixLandscape => 'Wide',
+    };
+    // Every paper is as long as the others on its longest side.
+    const long = 44.0;
+    final scale = long / math.max(preset.width, preset.height);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: preset.label,
+      excludeSemantics: true,
       onTap: () => _selectPreset(preset),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        constraints: const BoxConstraints(minHeight: 36, minWidth: 48),
-        margin: const EdgeInsets.symmetric(horizontal: 3),
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? KlippyColors.ink : Colors.transparent,
-          border: Border.all(
-            color: selected
-                ? KlippyColors.ink
-                : KlippyColors.ink.withValues(alpha: 0.35),
-          ),
-          borderRadius: BorderRadius.circular(3),
-        ),
-        child: Text(
-          preset.label,
-          style: TextStyle(
-            fontFamily: KlippyType.courier,
-            fontSize: 12,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
-            color: selected ? KlippyColors.cream : KlippyColors.ink,
-          ),
+      child: GestureDetector(
+        key: Key('layout-${preset.name}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _selectPreset(preset),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: long + 4,
+              child: Center(
+                child: AnimatedSlide(
+                  duration: const Duration(milliseconds: 150),
+                  curve: Curves.easeOutCubic,
+                  offset: Offset(0, selected ? -0.05 : 0),
+                  child: CustomPaint(
+                    size: Size(preset.width * scale, preset.height * scale),
+                    painter: _PaperPainter(preset, selected),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                name,
+                style: TextStyle(
+                  fontFamily: KlippyType.courier,
+                  fontSize: 12,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                  color: KlippyColors.ink.withValues(alpha: selected ? 1 : 0.75),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -571,22 +595,24 @@ class _CameraScreenState extends State<CameraScreen>
 
   Widget _delayButton(int seconds) {
     final selected = _controller.delaySeconds == seconds;
-    return GestureDetector(
-      key: Key('delay-$seconds'),
-      onTap: () => _selectDelay(seconds),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        constraints: const BoxConstraints(minWidth: 48, minHeight: 40),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? KlippyColors.vermilion : Colors.transparent,
-          border: Border.all(
-            color: selected ? KlippyColors.ink : KlippyColors.ink.withValues(alpha: 0.35),
-            width: selected ? 1.5 : 1,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        key: Key('delay-$seconds'),
+        onTap: () => _selectDelay(seconds),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          height: 48,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: selected ? KlippyColors.vermilion : Colors.transparent,
+            border: Border.all(
+              color: selected ? KlippyColors.ink : KlippyColors.ink.withValues(alpha: 0.35),
+              width: selected ? 1.5 : 1,
+            ),
+            borderRadius: BorderRadius.circular(3),
           ),
-          borderRadius: BorderRadius.circular(3),
-        ),
         child: Text(
           '${seconds}s',
           style: TextStyle(
@@ -595,6 +621,7 @@ class _CameraScreenState extends State<CameraScreen>
             fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
             color: selected ? KlippyColors.cream : KlippyColors.ink,
           ),
+        ),
         ),
       ),
     );
@@ -797,4 +824,51 @@ class _GuidePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GuidePainter oldDelegate) => oldDelegate.rect != rect;
+}
+
+class _PaperPainter extends CustomPainter {
+  const _PaperPainter(this.preset, this.selected);
+
+  final StripPreset preset;
+  final bool selected;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paper = RRect.fromRectAndRadius(
+        Offset.zero & size, const Radius.circular(2));
+    canvas.drawRRect(
+      paper.shift(Offset(0, selected ? 3 : 1)),
+      Paint()
+        ..color = KlippyColors.ink.withValues(alpha: selected ? 0.3 : 0.16)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, selected ? 3 : 1.5),
+    );
+    canvas.drawRRect(paper, Paint()..color = KlippyColors.paper);
+    // The same geometry the printed strip uses.
+    final scale = size.width / preset.width;
+    final slot = Paint()
+      ..color = selected
+          ? KlippyColors.vermilion
+          : KlippyColors.ink.withValues(alpha: 0.3);
+    for (final rect in StripLayout.forPreset(preset).photoRects) {
+      canvas.drawRect(
+          Rect.fromLTRB(rect.left * scale, rect.top * scale,
+              rect.right * scale, rect.bottom * scale)
+              // Keeps the gaps between shots visible at this size.
+              .deflate(0.4),
+          slot);
+    }
+    canvas.drawRRect(
+      paper,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = selected ? 1.5 : 1
+        ..color = selected
+            ? KlippyColors.ink
+            : KlippyColors.ink.withValues(alpha: 0.35),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PaperPainter oldDelegate) =>
+      oldDelegate.preset != preset || oldDelegate.selected != selected;
 }

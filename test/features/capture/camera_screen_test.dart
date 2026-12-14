@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:camera/camera.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,6 +44,42 @@ void main() {
     );
     await tester.pump();
   }
+
+  testWidgets('every layout fits a narrow phone and says which is chosen',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final semantics = tester.ensureSemantics();
+    await pumpCameraScreen(tester);
+
+    for (final preset in StripPreset.values) {
+      final rect = tester.getRect(find.byKey(Key('layout-${preset.name}')));
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(320));
+      expect(rect.height, greaterThanOrEqualTo(48));
+    }
+    expect(
+        tester.getSemantics(find.bySemanticsLabel(StripPreset.twoBySixFour.label)),
+        isSemantics(isSelected: true, isButton: true));
+    final tops = <double>{
+      for (final s in [5, 10, 15, 20]) tester.getTopLeft(find.byKey(Key('delay-$s'))).dy,
+    };
+    expect(tops, hasLength(1), reason: 'the delays share one row');
+    semantics.dispose();
+  });
+
+  testWidgets('redraws once a slow camera is ready', (tester) async {
+    final slow = _SlowCamera();
+    await pumpCameraScreen(tester, cameraService: slow);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('live')), findsNothing);
+
+    slow.ready.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('live')), findsOneWidget);
+  });
 
   testWidgets('shows the four delay choices and counts down from 10',
       (tester) async {
@@ -264,4 +302,19 @@ void main() {
     await tester.pump();
     expect(camera.initializeCount, 2);
   });
+}
+
+/// Stays without a picture until [ready], like a permission prompt.
+class _SlowCamera extends FakeCameraService {
+  final ready = Completer<void>();
+
+  @override
+  Widget buildPreview() =>
+      SizedBox(key: isInitialized ? const Key('live') : null);
+
+  @override
+  Future<void> initialize() async {
+    await ready.future;
+    isInitialized = true;
+  }
 }
